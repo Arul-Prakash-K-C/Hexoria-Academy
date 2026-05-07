@@ -1,17 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useContext } from 'react';
 import { User, Lock, CreditCard, Bell, Save, Check } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
+import { AuthContext } from '../context/AuthContext';
+import api from '../api';
 import './Settings.css';
 
 export default function Settings() {
+    const { user, setUser } = useContext(AuthContext);
     const [activeTab, setActiveTab] = useState('profile');
     const toast = useToast();
     const [showToast, setShowToast] = useState(false);
+    const [formData, setFormData] = useState({
+        fullName: user?.full_name || '',
+        email: user?.email || ''
+    });
 
-    const handleSave = (e) => {
+    const handleSave = async (e) => {
         e.preventDefault();
-        setShowToast(true);
-        setTimeout(() => setShowToast(false), 3000);
+        try {
+            const res = await api.put('/user/profile', formData);
+            setUser({ ...user, ...res.data });
+            setShowToast(true);
+            setTimeout(() => setShowToast(false), 3000);
+        } catch (err) {
+            console.error("Error updating profile:", err);
+            toast.error("Failed to update profile");
+        }
+    };
+
+    const handleChange = (e) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
     };
 
     return (
@@ -57,11 +75,23 @@ export default function Settings() {
                             <h2 className="section-title mb-4">Profile Details</h2>
                             <div className="form-group">
                                 <label>Full Name</label>
-                                <input type="text" className="form-control" defaultValue="John Doe" />
+                                <input 
+                                    type="text" 
+                                    name="fullName"
+                                    className="form-control" 
+                                    value={formData.fullName} 
+                                    onChange={handleChange}
+                                />
                             </div>
                             <div className="form-group">
                                 <label>Email Address</label>
-                                <input type="email" className="form-control" defaultValue="john@example.com" />
+                                <input 
+                                    type="email" 
+                                    name="email"
+                                    className="form-control" 
+                                    value={formData.email} 
+                                    onChange={handleChange}
+                                />
                             </div>
                             <div className="form-group mb-4">
                                 <label>Instructor Bio</label>

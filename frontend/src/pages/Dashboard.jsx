@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { AuthContext } from '../context/AuthContext';
 import './Dashboard.css';
 import { BookOpen, Award, Clock, PlayCircle, ArrowRight } from 'lucide-react';
@@ -17,13 +17,11 @@ export default function Dashboard() {
             if (!user?.token) { setLoading(false); return; }
             try {
                 const [coursesRes, certsRes] = await Promise.all([
-                    axios.get('http://localhost:5000/api/learn/my-courses', {
-                        headers: { 'x-auth-token': user.token }
-                    }),
-                    axios.get('http://localhost:5000/api/learn/my-certificates', {
-                        headers: { 'x-auth-token': user.token }
-                    })
+                    api.get('/learn/my-courses'),
+                    api.get('/learn/my-certificates')
                 ]);
+                
+                console.log(`DASHBOARD: Fetched ${coursesRes.data.length} enrolled courses.`);
                 setCourses(coursesRes.data);
                 setCertificates(certsRes.data);
             } catch (err) {
@@ -71,12 +69,17 @@ export default function Dashboard() {
 
             <section className="learning-section">
                 <div className="flex justify-between items-center mb-4">
-                    <h2 className="section-subtitle" style={{marginBottom: 0}}>Continue Learning</h2>
-                    {courses.length > 0 && (
-                        <button className="btn btn-secondary btn-sm" onClick={() => navigate('/my-courses')}>
-                            View All <ArrowRight size={14} />
+                    <h2 className="section-subtitle" style={{ marginBottom: 0 }}>Continue Learning</h2>
+                    <div className="flex gap-2">
+                        <button className="btn btn-secondary btn-sm" onClick={() => navigate('/courses')}>
+                            Browse More
                         </button>
-                    )}
+                        {courses.length > 0 && (
+                            <button className="btn btn-secondary btn-sm" onClick={() => navigate('/my-courses')}>
+                                View All <ArrowRight size={14} />
+                            </button>
+                        )}
+                    </div>
                 </div>
 
                 {loading ? (
@@ -89,13 +92,13 @@ export default function Dashboard() {
                                     {course.image_url ? (
                                         <img src={course.image_url} alt={course.title} className="w-full h-full object-cover" />
                                     ) : (
-                                        <div className="absolute inset-0 flex items-center justify-center" style={{background: '#F1F5F9'}}>
-                                            <PlayCircle size={40} className="text-muted" style={{opacity: 0.3}} />
+                                        <div className="absolute inset-0 flex items-center justify-center" style={{ background: '#F1F5F9' }}>
+                                            <PlayCircle size={40} className="text-muted" style={{ opacity: 0.3 }} />
                                         </div>
                                     )}
                                 </div>
                                 <div className="p-4 flex flex-col flex-1">
-                                    <h3 className="font-bold mb-1 leading-tight" style={{fontSize: '15px'}}>{course.title}</h3>
+                                    <h3 className="font-bold mb-1 leading-tight" style={{ fontSize: '15px' }}>{course.title}</h3>
                                     <p className="text-sm text-muted mb-3">{course.instructor}</p>
                                     <div className="mt-auto">
                                         <div className="flex justify-between items-center text-xs font-bold mb-1">

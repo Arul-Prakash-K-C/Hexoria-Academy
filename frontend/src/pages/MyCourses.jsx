@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { PlayCircle, Clock } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
 import './Dashboard.css';
@@ -14,9 +14,7 @@ export default function MyCourses() {
     useEffect(() => {
         const fetchMyCourses = async () => {
             try {
-                const res = await axios.get('http://localhost:5000/api/learn/my-courses', {
-                    headers: { 'x-auth-token': user?.token }
-                });
+                const res = await api.get('/learn/my-courses');
                 setCourses(res.data);
             } catch (err) {
                 console.error('Error fetching my courses:', err);
@@ -63,19 +61,19 @@ export default function MyCourses() {
                             <div className="p-4 flex flex-col flex-1">
                                 <h3 className="font-bold text-lg mb-1 leading-tight">{course.title}</h3>
                                 <p className="text-sm text-muted mb-3 flex-1">{course.instructor}</p>
-                                
+
                                 <div className="mt-auto">
                                     <div className="flex justify-between items-center text-xs font-bold mb-1">
                                         <span>{course.progress_percentage}% Complete</span>
                                         {course.progress_percentage === 100 && <span className="text-accent">Finished 🎉</span>}
                                     </div>
                                     <div className="progress-bar-container bg-light w-full h-2 rounded-full mb-4">
-                                        <div 
-                                            className="progress-fill-player bg-primary h-full rounded-full" 
+                                        <div
+                                            className="progress-fill-player bg-primary h-full rounded-full"
                                             style={{ width: `${course.progress_percentage}%` }}
                                         ></div>
                                     </div>
-                                    <button 
+                                    <button
                                         className="btn btn-primary w-full"
                                         onClick={() => navigate(`/learn/${course.id}`)}
                                     >

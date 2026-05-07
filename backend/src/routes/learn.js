@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
 const auth = require('../middleware/auth');
+const { generateSignedUrl } = require('../config/s3');
 
 // @route   GET api/learn/my-courses
 // @desc    Get all courses the logged-in student is enrolled in
@@ -17,6 +18,12 @@ router.get('/my-courses', auth, async (req, res) => {
             WHERE e.student_id = $1
             ORDER BY e.enrolled_at DESC
         `, [studentId]);
+
+        // Sign images
+        for (let course of myCourses.rows) {
+            course.image_url = await generateSignedUrl(course.image_url);
+        }
+
         res.json(myCourses.rows);
     } catch (err) {
         console.error(err.message);
@@ -96,13 +103,16 @@ router.get('/:courseId', auth, async (req, res) => {
         const enrollment = enrollCheck.rows[0];
 
         // Get Course Info
-        const courseRes = await pool.query("SELECT title, description, instructor_id FROM courses WHERE id = $1 AND status = 'Published'", [courseId]);
+        const courseRes = await pool.query("SELECT title, description, instructor_id, image_url FROM courses WHERE id = $1 AND status = 'Published'", [courseId]);
         
         if (courseRes.rows.length === 0) {
             return res.status(404).json({ message: 'Course not found or is not currently available.' });
         }
 
         const course = courseRes.rows[0];
+        if (course.image_url) {
+            course.image_url = await generateSignedUrl(course.image_url);
+        }
 
         // Get Sections
         const sectionsRes = await pool.query('SELECT id, title, order_index FROM sections WHERE course_id = $1 ORDER BY order_index', [courseId]);
@@ -114,13 +124,31 @@ router.get('/:courseId', auth, async (req, res) => {
 
         for (let section of sections) {
             const lessonsRes = await pool.query('SELECT id, title, video_url, order_index FROM lessons WHERE section_id = $1 ORDER BY order_index', [section.id]);
-            section.lessons = lessonsRes.rows.map(l => ({
-                ...l,
-                completed: completedLessons.includes(l.id)
-            }));
+            section.lessons = [];
+            for (let l of lessonsRes.rows) {
+                section.lessons.push({
+                    ...l,
+                    video_url: await generateSignedUrl(l.video_url),
+                    completed: completedLessons.includes(l.id)
+                });
+            }
 
             const quizzesRes = await pool.query('SELECT id, title, order_index FROM quizzes WHERE section_id = $1 ORDER BY order_index', [section.id]);
-            section.quizzes = quizzesRes.rows;
+            const quizzes = quizzesRes.rows;
+            for (let q of quizzes) {
+                const questionsRes = await pool.query('SELECT id, question_text, correct_answer, options FROM quiz_questions WHERE quiz_id = $1', [q.id]);
+                q.questions = questionsRes.rows.map(question => {
+                    let options = question.options;
+                    if (typeof options === 'string') {
+                        try { options = JSON.parse(options); } catch (e) { options = []; }
+                    }
+                    return {
+                        ...question,
+                        options: Array.isArray(options) ? options : []
+                    };
+                });
+            }
+            section.quizzes = quizzes;
         }
 
         res.json({
@@ -209,6 +237,32 @@ router.post('/:courseId/certificate', auth, async (req, res) => {
         );
 
         res.json(newCert.rows[0]);
+    } catch (err) {
+        console.error(err.message);
+        res.status(500).send('Server Error');
+    }
+});
+
+// @route   GET api/learn/certificate/:code
+// @desc    Get certificate details by code
+// @access  Public
+router.get('/certificate/:code', async (req, res) => {
+    try {
+        const { code } = req.params;
+        const certRes = await pool.query(`
+            SELECT cert.certificate_code, cert.issued_at, c.title as course_title, u.full_name as instructor, users.full_name as student_name
+            FROM certificates cert
+            JOIN courses c ON cert.course_id = c.id
+            LEFT JOIN users u ON c.instructor_id = u.id
+            JOIN users ON cert.user_id = users.id
+            WHERE cert.certificate_code = $1
+        `, [code]);
+
+        if (certRes.rows.length === 0) {
+            return res.status(404).json({ message: 'Certificate not found' });
+        }
+
+        res.json(certRes.rows[0]);
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server Error');

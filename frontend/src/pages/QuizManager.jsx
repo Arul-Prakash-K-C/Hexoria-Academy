@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { FileText, Save, Plus, Trash2 } from 'lucide-react';
@@ -21,9 +21,7 @@ export default function QuizManager() {
     useEffect(() => {
         const fetchCurriculum = async () => {
             try {
-                const res = await axios.get(`http://localhost:5000/api/courses/${courseId}/curriculum`, {
-                    headers: { 'x-auth-token': user?.token }
-                });
+                const res = await api.get(`/courses/${courseId}/curriculum`);
                 setSections(res.data);
             } catch (err) {
                 console.error("Error fetching course curriculum:", err);
@@ -37,9 +35,7 @@ export default function QuizManager() {
     const handleSelectQuiz = async (quiz) => {
         try {
             setSelectedQuiz(quiz);
-            const res = await axios.get(`http://localhost:5000/api/courses/quiz/${quiz.id}`, {
-                headers: { 'x-auth-token': user?.token }
-            });
+            const res = await api.get(`/courses/quiz/${quiz.id}`);
             setQuestions(res.data.questions || []);
         } catch (err) {
             console.error("Error fetching quiz questions", err);
@@ -80,9 +76,7 @@ export default function QuizManager() {
                 }
             }
 
-            await axios.post(`http://localhost:5000/api/courses/quiz/${selectedQuiz.id}/questions`, { questions }, {
-                headers: { 'x-auth-token': user?.token }
-            });
+            await api.post(`/courses/quiz/${selectedQuiz.id}/questions`, { questions });
             toast.success("Quiz saved successfully!");
         } catch (err) {
             console.error("Error saving quiz", err);

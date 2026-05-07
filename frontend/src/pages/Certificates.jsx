@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Award, Download } from 'lucide-react';
-import axios from 'axios';
+import api from '../api';
 import { AuthContext } from '../context/AuthContext';
 import './Dashboard.css';
 
@@ -12,9 +12,7 @@ export default function Certificates() {
     useEffect(() => {
         const fetchCertificates = async () => {
             try {
-                const res = await axios.get('http://localhost:5000/api/learn/my-certificates', {
-                    headers: { 'x-auth-token': user?.token }
-                });
+                const res = await api.get('/learn/my-certificates');
                 setCertificates(res.data);
             } catch (err) {
                 console.error('Error fetching certificates:', err);
@@ -51,7 +49,7 @@ export default function Certificates() {
                             <h3 className="text-lg font-bold mb-1">{cert.course_title}</h3>
                             <p className="text-sm text-muted mb-2">Instructor: {cert.instructor}</p>
                             <p className="text-xs bg-light p-2 rounded-full font-mono mt-2 mb-4 w-full">ID: {cert.certificate_code}</p>
-                            <button 
+                            <button
                                 className="btn btn-secondary w-full"
                                 onClick={() => window.open(`/certificate/${cert.certificate_code}`, '_blank')}
                             >

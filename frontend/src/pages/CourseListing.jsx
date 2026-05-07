@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import './CourseListing.css';
 import { Search, Filter, Star, Clock, BookOpen } from 'lucide-react';
 
@@ -18,7 +18,9 @@ export default function CourseListing() {
     useEffect(() => {
         const fetchCourses = async () => {
             try {
-                const res = await axios.get('http://localhost:5000/api/courses');
+                const res = await api.get('/courses');
+                console.log(`CATALOG: Fetched ${res.data.length} published courses.`);
+                res.data.forEach(c => console.log(` - [${c.id}] ${c.title} (${c.status})`));
                 setCourses(res.data);
             } catch (error) {
                 console.error("Error fetching courses:", error);
@@ -102,7 +104,7 @@ export default function CourseListing() {
                     <div className="courses-grid">
                         {paginatedCourses.length === 0 ? (
                             <div className="text-muted p-10 col-span-full text-center">
-                                <BookOpen size={40} style={{opacity: 0.3, margin: '0 auto 12px'}} />
+                                <BookOpen size={40} style={{ opacity: 0.3, margin: '0 auto 12px' }} />
                                 <p>No courses found matching your criteria.</p>
                             </div>
                         ) : (
@@ -113,7 +115,7 @@ export default function CourseListing() {
                                     style={{ animationDelay: `${index * 60}ms` }}
                                 >
                                     <div className="course-img-placeholder" style={course.image_url ? { backgroundImage: `url(${course.image_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}>
-                                        {!course.image_url && <BookOpen size={32} style={{opacity: 0.15}} />}
+                                        {!course.image_url && <BookOpen size={32} style={{ opacity: 0.15 }} />}
                                     </div>
                                     <div className="course-content">
                                         <span className="course-category">{course.category}</span>

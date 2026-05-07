@@ -1,9 +1,28 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Play, TrendingUp, Users, Award, Star, BookOpen, Clock, ShieldCheck } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import api from '../api';
 import './Home.css';
 
 export default function Home() {
+    const [courses, setCourses] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        const fetchCourses = async () => {
+            try {
+                const res = await api.get('/courses');
+                setCourses(res.data.slice(0, 4));
+            } catch (err) {
+                console.error("Error fetching courses", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchCourses();
+    }, []);
+
     return (
         <div className="home-page">
             {/* Hero Section with 3D elements */}
@@ -105,7 +124,30 @@ export default function Home() {
                 </div>
 
                 <div className="course-grid">
-                    <p className="text-muted p-4 col-span-full">No top rated programs available at the moment.</p>
+                    {loading ? (
+                        <p className="text-muted p-4">Loading top programs...</p>
+                    ) : courses.length === 0 ? (
+                        <p className="text-muted p-4 col-span-full">No top rated programs available at the moment.</p>
+                    ) : (
+                        courses.map((course, idx) => (
+                            <div className="course-card card hover-3d animate-slide-up" key={course.id} style={{ animationDelay: `${idx * 100}ms` }} onClick={() => navigate(`/course/${course.id}`)}>
+                                <div className="course-card-img-box relative">
+                                    <div className="course-card-img" style={course.image_url ? { backgroundImage: `url(${course.image_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}></div>
+                                    <div className="course-badge">{course.category}</div>
+                                </div>
+                                <div className="course-card-body">
+                                    <h3 className="course-card-title">{course.title}</h3>
+                                    <p className="course-card-instructor text-muted text-sm">{course.instructor || 'Hexoria Instructor'}</p>
+                                    <div className="course-card-footer mt-4 flex justify-between items-center">
+                                        <span className="course-card-price font-bold text-primary text-lg">${course.price}</span>
+                                        <div className="course-card-rating flex items-center gap-1 text-accent font-bold">
+                                            <Star size={14} fill="currentColor" /> {course.rating || '4.8'}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ))
+                    )}
                 </div>
             </section>
         </div>

@@ -2,6 +2,29 @@ const express = require('express');
 const router = express.Router();
 const pool = require('../config/db');
 const auth = require('../middleware/auth');
+const { generateSignedUrl } = require('../config/s3');
+
+async function signCourseUrls(course) {
+    if (!course) return course;
+    if (course.image_url) {
+        course.image_url = await generateSignedUrl(course.image_url);
+    }
+    return course;
+}
+
+async function signCurriculumUrls(sections) {
+    if (!sections || !Array.isArray(sections)) return sections;
+    for (let section of sections) {
+        if (section.lessons && Array.isArray(section.lessons)) {
+            for (let lesson of section.lessons) {
+                if (lesson.video_url) {
+                    lesson.video_url = await generateSignedUrl(lesson.video_url);
+                }
+            }
+        }
+    }
+    return sections;
+}
 
 // =====================================================
 // IMPORTANT: Specific/named routes MUST come BEFORE
@@ -20,7 +43,10 @@ router.get('/', async (req, res) => {
             WHERE c.status = 'Published'
             ORDER BY c.created_at DESC
         `);
-        res.json(courses.rows);
+
+        // Sign URLs for each course
+        const signedCourses = await Promise.all(courses.rows.map(c => signCourseUrls(c)));
+        res.json(signedCourses);
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server Error');
@@ -37,7 +63,8 @@ router.get('/instructor', auth, async (req, res) => {
             'SELECT * FROM courses WHERE instructor_id = $1 ORDER BY created_at DESC',
             [req.user.id]
         );
-        res.json(courses.rows);
+        const signedCourses = await Promise.all(courses.rows.map(c => signCourseUrls(c)));
+        res.json(signedCourses);
     } catch (err) {
         console.error(err.message);
         res.status(500).send('Server Error');
@@ -201,17 +228,20 @@ router.get('/:id', async (req, res) => {
         }
 
         const course = courseRes.rows[0];
+        await signCourseUrls(course);
 
         const sectionsRes = await pool.query('SELECT id, title, order_index FROM sections WHERE course_id = $1 ORDER BY order_index', [id]);
         const sections = sectionsRes.rows;
 
         for (let section of sections) {
-            const lessonsRes = await pool.query('SELECT id, title, duration, order_index FROM lessons WHERE section_id = $1 ORDER BY order_index', [section.id]);
+            const lessonsRes = await pool.query('SELECT id, title, duration, order_index, video_url FROM lessons WHERE section_id = $1 ORDER BY order_index', [section.id]);
             section.lessons = lessonsRes.rows;
 
             const quizzesRes = await pool.query('SELECT id, title, order_index FROM quizzes WHERE section_id = $1 ORDER BY order_index', [section.id]);
             section.quizzes = quizzesRes.rows;
         }
+
+        await signCurriculumUrls(sections);
 
         res.json({
             ...course,

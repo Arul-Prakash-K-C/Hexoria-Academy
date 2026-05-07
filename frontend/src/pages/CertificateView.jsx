@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { Award, Download, Printer } from 'lucide-react';
 import { useToast } from '../context/ToastContext';
 import './Certificate.css';
@@ -13,30 +13,19 @@ export default function CertificateView() {
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        const fetchAllCerts = async () => {
+        const fetchCertificate = async () => {
             try {
-                // To fetch details without a dedicated specific cert endpoint, 
-                // we'll just check against the user's available certs
-                const token = localStorage.getItem('token');
-                const res = await axios.get('http://localhost:5000/api/learn/my-certificates', {
-                    headers: { 'x-auth-token': token }
-                });
-                const myCerts = res.data;
-                const found = myCerts.find(c => c.certificate_code === code);
-                if (found) {
-                    setCertData(found);
-                } else {
-                    toast.error("Certificate not found or unauthorized");
-                    navigate('/dashboard');
-                }
+                const res = await api.get(`/learn/certificate/${code}`);
+                setCertData(res.data);
             } catch (err) {
                 console.error('Error fetching cert:', err);
+                toast.error("Certificate not found");
                 navigate('/dashboard');
             } finally {
                 setLoading(false);
             }
         };
-        fetchAllCerts();
+        fetchCertificate();
     }, [code, navigate]);
 
     const handlePrint = () => {
@@ -53,7 +42,7 @@ export default function CertificateView() {
     // Mocking student name getting derived (since we didn't fetch the student's full name directly in `my-certificates`, let's pull it from localStorage/AuthContext if possible, but for simplicity let's read the authenticated user data from /api/auth/me)
     const storedUserStr = localStorage.getItem('token'); // actually we don't have user string
     // Let's just use a generic name or we fetch /auth/me
-    
+
     return (
         <div className="certificate-page-container">
             <div className="certificate-actions no-print">
@@ -62,7 +51,7 @@ export default function CertificateView() {
                     <Printer size={18} className="mr-2 inline" /> Print / Save PDF
                 </button>
             </div>
-            
+
             <div className="certificate-wrapper" id="printable-certificate">
                 <div className="certificate-border">
                     <div className="certificate-content">
@@ -74,11 +63,11 @@ export default function CertificateView() {
 
                         <div className="cert-body">
                             <p className="cert-text-small">This is proudly presented to</p>
-                            <h2 className="cert-student-name">TutorPro Student</h2>
-                            
+                            <h2 className="cert-student-name">{certData.student_name}</h2>
+
                             <p className="cert-text-small">for successfully completing the course</p>
                             <h3 className="cert-course-name">{certData.course_title}</h3>
-                            
+
                             <p className="cert-date text-muted">Issued on {dateStr}</p>
                         </div>
 
@@ -87,13 +76,13 @@ export default function CertificateView() {
                                 <div className="signature-line font-mono">{certData.instructor || 'Hexoria Admin'}</div>
                                 <p className="cert-text-tiny">Course Instructor</p>
                             </div>
-                            
+
                             <div className="cert-seal">
                                 <div className="seal-inner">
                                     <span>CERTIFIED</span>
                                 </div>
                             </div>
-                            
+
                             <div className="cert-meta">
                                 <p className="cert-text-tiny">Certificate ID: {certData.certificate_code}</p>
                                 <p className="cert-text-tiny">Verify at: www.hexoria.com/verify</p>

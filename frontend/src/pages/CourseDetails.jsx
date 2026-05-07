@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Play, Check, Heart, Share2, Star, Clock, Globe, Award, AlertCircle } from 'lucide-react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import './CourseDetails.css';
@@ -19,7 +19,7 @@ export default function CourseDetails() {
     useEffect(() => {
         const fetchCourse = async () => {
             try {
-                const res = await axios.get(`http://localhost:5000/api/courses/${id}`);
+                const res = await api.get(`/courses/${id}`);
                 setCourse(res.data);
             } catch (err) {
                 console.error("Error fetching course", err);
@@ -27,23 +27,56 @@ export default function CourseDetails() {
                 setLoading(false);
             }
         };
+
+        const fetchWishlistStatus = async () => {
+            if (!user) return;
+            try {
+                const res = await api.get('/user/wishlist');
+                const found = res.data.find(item => item.id === parseInt(id));
+                if (found) setIsWishlisted(true);
+            } catch (err) {
+                console.error("Error fetching wishlist status", err);
+            }
+        };
+
         fetchCourse();
-    }, [id]);
+        fetchWishlistStatus();
+    }, [id, user]);
+
+    const toggleWishlist = async () => {
+        if (!user) {
+            navigate('/login');
+            return;
+        }
+
+        try {
+            if (isWishlisted) {
+                await api.delete(`/user/wishlist/${id}`);
+                setIsWishlisted(false);
+                toast.info("Removed from wishlist");
+            } else {
+                await api.post(`/user/wishlist/${id}`);
+                setIsWishlisted(true);
+                toast.success("Added to wishlist");
+            }
+        } catch (err) {
+            console.error("Error toggling wishlist", err);
+            toast.error("Failed to update wishlist");
+        }
+    };
 
     const handleEnroll = async () => {
         if (!user) {
             navigate('/login');
             return;
         }
-        
+
         try {
-            await axios.post(`http://localhost:5000/api/learn/${id}/enroll`, {}, {
-                headers: { 'x-auth-token': user.token }
-            });
+            await api.post(`/learn/${id}/enroll`);
             toast.success("Enrollment successful! Redirecting to course...");
             navigate(`/learn/${id}`);
         } catch (err) {
-            if (err.response?.data?.message === 'Already enrolled in this course') {
+            if (err.response?.status === 400 && err.response?.data?.message === 'Already enrolled in this course') {
                 navigate(`/learn/${id}`);
             } else {
                 toast.error(err.response?.data?.message || 'Error enrolling in course');
@@ -126,16 +159,16 @@ export default function CourseDetails() {
                                         <div className="accordion-body">
                                             {(() => {
                                                 const items = [
-                                                    ...(section.lessons || []).map(l => ({...l, isQuiz: false})),
-                                                    ...(section.quizzes || []).map(q => ({...q, isQuiz: true}))
+                                                    ...(section.lessons || []).map(l => ({ ...l, isQuiz: false })),
+                                                    ...(section.quizzes || []).map(q => ({ ...q, isQuiz: true }))
                                                 ].sort((a, b) => a.order_index - b.order_index);
 
                                                 if (items.length === 0) return <p className="text-muted italic text-sm">Empty section.</p>;
 
                                                 return items.map((item, iIdx) => (
-                                                    <div className="lecture-row" key={`${item.isQuiz ? 'q':'l'}-${item.id}`}>
+                                                    <div className="lecture-row" key={`${item.isQuiz ? 'q' : 'l'}-${item.id}`}>
                                                         <div className="lecture-title flex items-center gap-2">
-                                                            {item.isQuiz ? <Play size={14} className="text-muted" /> : <Play size={14} className="text-primary" />} 
+                                                            {item.isQuiz ? <Play size={14} className="text-muted" /> : <Play size={14} className="text-primary" />}
                                                             {iIdx + 1}. {item.title}
                                                         </div>
                                                         <span className="lecture-time text-xs text-muted">{item.isQuiz ? 'Quiz' : 'Video'}</span>
@@ -156,7 +189,7 @@ export default function CourseDetails() {
                             <p className="mb-6 whitespace-pre-line text-muted leading-relaxed">
                                 {course.description || "No description provided."}
                             </p>
-                            
+
                             <h2 className="section-title mt-4">Requirements</h2>
                             <ul className="requirements-list">
                                 {course.requirements ? (
@@ -199,7 +232,7 @@ export default function CourseDetails() {
                             <div className="interaction-buttons mb-4">
                                 <button
                                     className="btn btn-secondary flex-1 icon-btn wishlist-btn"
-                                    onClick={() => setIsWishlisted(!isWishlisted)}
+                                    onClick={toggleWishlist}
                                     title="Add to Wishlist"
                                 >
                                     <Heart

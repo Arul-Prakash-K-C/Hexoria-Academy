@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { DollarSign, BookOpen, Users, TrendingUp, Clock, CheckCircle, AlertCircle, Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useConfirm } from '../context/ConfirmContext';
@@ -20,9 +20,7 @@ export default function InstructorDashboard() {
         const fetchInstructorCourses = async () => {
             setLoading(true);
             try {
-                const res = await axios.get('http://localhost:5000/api/courses/instructor', {
-                    headers: { 'x-auth-token': token }
-                });
+                const res = await api.get('/courses/instructor');
                 setCourses(res.data);
             } catch (error) {
                 console.error('Error fetching instructor courses:', error);
@@ -31,8 +29,8 @@ export default function InstructorDashboard() {
             }
         };
 
-        if (token) fetchInstructorCourses();
-    }, [token]);
+        if (token && user) fetchInstructorCourses();
+    }, [token, user]);
 
     const activeCoursesCount = courses.filter(c => c.status === 'Published').length;
     const pendingCount = courses.filter(c => c.status === 'Pending').length;
@@ -48,13 +46,11 @@ export default function InstructorDashboard() {
         });
         if (!confirmed) return;
         try {
-            await axios.delete(`http://localhost:5000/api/courses/${courseId}`, {
-                headers: { 'x-auth-token': token }
-            });
+            await api.delete(`/courses/${courseId}`);
             setCourses(prev => prev.filter(c => c.id !== courseId));
             toast.success(`"${courseTitle}" has been deleted.`);
         } catch (err) {
-            toast.error(err.response?.data?.message || 'Failed to delete course.');
+            toast.error('Failed to delete course.');
         }
     };
 
@@ -108,7 +104,7 @@ export default function InstructorDashboard() {
                     </div>
                 </div>
                 <div className="stat-card card">
-                    <Clock className="stat-icon" size={32} style={{color: '#F59E0B'}} />
+                    <Clock className="stat-icon" size={32} style={{ color: '#F59E0B' }} />
                     <div className="stat-info">
                         <span className="stat-value count-up">{pendingCount}</span>
                         <span className="stat-label">Pending Approval</span>
@@ -139,10 +135,10 @@ export default function InstructorDashboard() {
                                 <tr>
                                     <td colSpan="5" className="p-4 text-center text-muted">
                                         You have not created any courses yet.
-                                        <br/>
+                                        <br />
                                         <button
                                             className="btn btn-primary btn-sm"
-                                            style={{marginTop: '12px'}}
+                                            style={{ marginTop: '12px' }}
                                             onClick={() => navigate('/build')}
                                         >
                                             + Create Your First Course
@@ -155,7 +151,7 @@ export default function InstructorDashboard() {
                                         <td className="p-4 font-bold">
                                             {course.title}
                                             {course.category && (
-                                                <span className="text-xs text-muted" style={{display: 'block', fontWeight: 400, marginTop: 2}}>{course.category}</span>
+                                                <span className="text-xs text-muted" style={{ display: 'block', fontWeight: 400, marginTop: 2 }}>{course.category}</span>
                                             )}
                                         </td>
                                         <td className="p-4">{course.students_enrolled || 0}</td>
@@ -179,7 +175,7 @@ export default function InstructorDashboard() {
                                                     >
                                                         Preview
                                                     </button>
-                                                    <span style={{fontSize: '10px', color: '#F59E0B', fontStyle: 'italic'}}>⏳ Under Review</span>
+                                                    <span style={{ fontSize: '10px', color: '#F59E0B', fontStyle: 'italic' }}>⏳ Under Review</span>
                                                 </div>
                                             ) : (
                                                 <button

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Users, BookOpen, AlertCircle, Database, Check, X, Clock, TrendingUp } from 'lucide-react';
-import axios from 'axios';
+import api from '../api';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useConfirm } from '../context/ConfirmContext';
@@ -25,19 +25,16 @@ export default function AdminDashboard() {
         setLoading(true);
         setError(null);
         try {
-            const [pendingRes, statsRes] = await Promise.all([
-                axios.get('http://localhost:5000/api/admin/courses/pending', {
-                    headers: { 'x-auth-token': user?.token }
-                }),
-                axios.get('http://localhost:5000/api/admin/stats', {
-                    headers: { 'x-auth-token': user?.token }
-                })
+            const [statsRes, pendingRes] = await Promise.all([
+                api.get('/admin/stats'),
+                api.get('/admin/courses/pending')
             ]);
+
             setPendingCourses(pendingRes.data);
             setStats(statsRes.data);
         } catch (err) {
             console.error('Error fetching admin data:', err);
-            setError(err.response?.data?.message || 'Failed to load admin data. Make sure you are logged in as admin.');
+            setError('Failed to load admin data.');
         } finally {
             setLoading(false);
         }
@@ -45,9 +42,7 @@ export default function AdminDashboard() {
 
     const handleApprove = async (courseId, courseTitle) => {
         try {
-            await axios.put(`http://localhost:5000/api/admin/courses/${courseId}/approve`, {}, {
-                headers: { 'x-auth-token': user?.token }
-            });
+            await api.put(`/admin/courses/${courseId}/approve`);
             toast.success(`Course "${courseTitle}" approved and published!`);
             fetchData();
         } catch (err) {
@@ -65,9 +60,7 @@ export default function AdminDashboard() {
         });
         if (!confirmed) return;
         try {
-            await axios.put(`http://localhost:5000/api/admin/courses/${courseId}/reject`, {}, {
-                headers: { 'x-auth-token': user?.token }
-            });
+            await api.put(`/admin/courses/${courseId}/reject`);
             toast.warning(`Course "${courseTitle}" rejected and sent back as draft.`);
             fetchData();
         } catch (err) {
@@ -120,14 +113,14 @@ export default function AdminDashboard() {
                     <h2 className="section-title text-xl mb-4 text-dark">
                         Course Approvals
                         {!loading && pendingCourses.length > 0 && (
-                            <span className="badge badge-amber" style={{marginLeft: '8px', fontSize: '12px'}}>{pendingCourses.length} pending</span>
+                            <span className="badge badge-amber" style={{ marginLeft: '8px', fontSize: '12px' }}>{pendingCourses.length} pending</span>
                         )}
                     </h2>
 
                     {loading ? (
                         <p className="text-muted">Loading pending courses...</p>
                     ) : error ? (
-                        <div className="p-4 bg-light border-radius text-sm" style={{color: '#DC2626'}}>
+                        <div className="p-4 bg-light border-radius text-sm" style={{ color: '#DC2626' }}>
                             <strong>Error:</strong> {error}
                         </div>
                     ) : pendingCourses.length === 0 ? (

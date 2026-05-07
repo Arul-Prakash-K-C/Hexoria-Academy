@@ -1,6 +1,6 @@
 import React, { useState, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import './CourseBuilder.css';
@@ -27,38 +27,38 @@ const CertPreview = ({ templateId }) => {
         case 'classic':
             return (
                 <svg viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="cb-cert-svg">
-                    <rect width="200" height="140" rx="4" fill="#F8FAFC"/>
-                    <rect x="8" y="8" width="184" height="124" rx="2" stroke="#4361EE" strokeWidth="1.5" strokeDasharray="4 2"/>
-                    <rect x="14" y="14" width="172" height="112" rx="1" stroke="#4361EE" strokeWidth="0.5" opacity="0.3"/>
+                    <rect width="200" height="140" rx="4" fill="#F8FAFC" />
+                    <rect x="8" y="8" width="184" height="124" rx="2" stroke="#4361EE" strokeWidth="1.5" strokeDasharray="4 2" />
+                    <rect x="14" y="14" width="172" height="112" rx="1" stroke="#4361EE" strokeWidth="0.5" opacity="0.3" />
                     <text x="100" y="36" textAnchor="middle" fill="#4361EE" fontSize="8" fontWeight="600" fontFamily="serif">CERTIFICATE</text>
                     <text x="100" y="48" textAnchor="middle" fill="#64748B" fontSize="5" fontFamily="serif">OF ACHIEVEMENT</text>
-                    <line x1="50" y1="55" x2="150" y2="55" stroke="#E2E8F0" strokeWidth="0.5"/>
+                    <line x1="50" y1="55" x2="150" y2="55" stroke="#E2E8F0" strokeWidth="0.5" />
                     <text x="100" y="68" textAnchor="middle" fill="#94A3B8" fontSize="5">This is to certify that</text>
-                    <rect x="60" y="74" width="80" height="6" rx="1" fill="#E8EDFB"/>
+                    <rect x="60" y="74" width="80" height="6" rx="1" fill="#E8EDFB" />
                     <text x="100" y="92" textAnchor="middle" fill="#94A3B8" fontSize="4.5">has successfully completed</text>
-                    <rect x="55" y="97" width="90" height="5" rx="1" fill="#E8EDFB"/>
-                    <line x1="30" y1="115" x2="80" y2="115" stroke="#CBD5E1" strokeWidth="0.5"/>
-                    <line x1="120" y1="115" x2="170" y2="115" stroke="#CBD5E1" strokeWidth="0.5"/>
+                    <rect x="55" y="97" width="90" height="5" rx="1" fill="#E8EDFB" />
+                    <line x1="30" y1="115" x2="80" y2="115" stroke="#CBD5E1" strokeWidth="0.5" />
+                    <line x1="120" y1="115" x2="170" y2="115" stroke="#CBD5E1" strokeWidth="0.5" />
                     <text x="55" y="122" textAnchor="middle" fill="#94A3B8" fontSize="3.5">Instructor</text>
                     <text x="145" y="122" textAnchor="middle" fill="#94A3B8" fontSize="3.5">Date</text>
-                    <circle cx="100" cy="115" r="8" fill="none" stroke="#4361EE" strokeWidth="0.5" opacity="0.4"/>
+                    <circle cx="100" cy="115" r="8" fill="none" stroke="#4361EE" strokeWidth="0.5" opacity="0.4" />
                 </svg>
             );
         case 'modern':
             return (
                 <svg viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="cb-cert-svg">
-                    <rect width="200" height="140" rx="4" fill="#FFFFFF"/>
-                    <rect x="0" y="0" width="6" height="140" fill="#1E293B"/>
-                    <rect x="6" y="0" width="2" height="140" fill="#4361EE"/>
+                    <rect width="200" height="140" rx="4" fill="#FFFFFF" />
+                    <rect x="0" y="0" width="6" height="140" fill="#1E293B" />
+                    <rect x="6" y="0" width="2" height="140" fill="#4361EE" />
                     <text x="24" y="30" fill="#1E293B" fontSize="6" fontWeight="300" fontFamily="sans-serif" letterSpacing="3">CERTIFICATE</text>
                     <text x="24" y="40" fill="#4361EE" fontSize="4.5" fontFamily="sans-serif" letterSpacing="1">OF COMPLETION</text>
-                    <line x1="24" y1="48" x2="80" y2="48" stroke="#4361EE" strokeWidth="1"/>
+                    <line x1="24" y1="48" x2="80" y2="48" stroke="#4361EE" strokeWidth="1" />
                     <text x="24" y="62" fill="#94A3B8" fontSize="4">Awarded to</text>
-                    <rect x="24" y="67" width="100" height="7" rx="1" fill="#F1F5F9"/>
+                    <rect x="24" y="67" width="100" height="7" rx="1" fill="#F1F5F9" />
                     <text x="24" y="88" fill="#94A3B8" fontSize="4">For completing</text>
-                    <rect x="24" y="93" width="120" height="6" rx="1" fill="#F1F5F9"/>
-                    <rect x="24" y="118" width="50" height="4" rx="1" fill="#E2E8F0"/>
-                    <rect x="90" y="118" width="50" height="4" rx="1" fill="#E2E8F0"/>
+                    <rect x="24" y="93" width="120" height="6" rx="1" fill="#F1F5F9" />
+                    <rect x="24" y="118" width="50" height="4" rx="1" fill="#E2E8F0" />
+                    <rect x="90" y="118" width="50" height="4" rx="1" fill="#E2E8F0" />
                     <text x="49" y="128" textAnchor="middle" fill="#94A3B8" fontSize="3">Signature</text>
                     <text x="115" y="128" textAnchor="middle" fill="#94A3B8" fontSize="3">Date</text>
                 </svg>
@@ -66,66 +66,66 @@ const CertPreview = ({ templateId }) => {
         case 'vibrant':
             return (
                 <svg viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="cb-cert-svg">
-                    <rect width="200" height="140" rx="4" fill="#FFFFFF"/>
-                    <polygon points="0,0 60,0 0,60" fill="#4361EE" opacity="0.9"/>
-                    <polygon points="200,0 160,0 200,40" fill="#F59E0B" opacity="0.9"/>
-                    <polygon points="200,140 200,100 160,140" fill="#EF4444" opacity="0.7"/>
-                    <polygon points="0,140 0,110 30,140" fill="#22C55E" opacity="0.7"/>
+                    <rect width="200" height="140" rx="4" fill="#FFFFFF" />
+                    <polygon points="0,0 60,0 0,60" fill="#4361EE" opacity="0.9" />
+                    <polygon points="200,0 160,0 200,40" fill="#F59E0B" opacity="0.9" />
+                    <polygon points="200,140 200,100 160,140" fill="#EF4444" opacity="0.7" />
+                    <polygon points="0,140 0,110 30,140" fill="#22C55E" opacity="0.7" />
                     <text x="100" y="38" textAnchor="middle" fill="#1E293B" fontSize="9" fontWeight="700" fontFamily="sans-serif">Certificate</text>
                     <text x="100" y="50" textAnchor="middle" fill="#4361EE" fontSize="5" fontFamily="sans-serif">OF ACHIEVEMENT</text>
                     <text x="100" y="66" textAnchor="middle" fill="#94A3B8" fontSize="4">This certifies that</text>
-                    <rect x="55" y="71" width="90" height="7" rx="2" fill="#EEF0FF"/>
+                    <rect x="55" y="71" width="90" height="7" rx="2" fill="#EEF0FF" />
                     <text x="100" y="90" textAnchor="middle" fill="#94A3B8" fontSize="4">has completed the course</text>
-                    <rect x="50" y="95" width="100" height="6" rx="2" fill="#FEF3C7"/>
-                    <circle cx="100" cy="118" r="10" fill="none" stroke="#F59E0B" strokeWidth="1"/>
+                    <rect x="50" y="95" width="100" height="6" rx="2" fill="#FEF3C7" />
+                    <circle cx="100" cy="118" r="10" fill="none" stroke="#F59E0B" strokeWidth="1" />
                     <text x="100" y="121" textAnchor="middle" fill="#F59E0B" fontSize="7">&#9733;</text>
                 </svg>
             );
         case 'elegant':
             return (
                 <svg viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="cb-cert-svg">
-                    <rect width="200" height="140" rx="4" fill="#FFFBF5"/>
-                    <rect x="10" y="10" width="180" height="120" rx="2" stroke="#D4A574" strokeWidth="1"/>
-                    <rect x="14" y="14" width="172" height="112" rx="1" stroke="#D4A574" strokeWidth="0.3"/>
-                    <path d="M80 22 Q100 18 120 22" stroke="#D4A574" strokeWidth="0.5" fill="none"/>
-                    <path d="M80 24 Q100 28 120 24" stroke="#D4A574" strokeWidth="0.5" fill="none"/>
+                    <rect width="200" height="140" rx="4" fill="#FFFBF5" />
+                    <rect x="10" y="10" width="180" height="120" rx="2" stroke="#D4A574" strokeWidth="1" />
+                    <rect x="14" y="14" width="172" height="112" rx="1" stroke="#D4A574" strokeWidth="0.3" />
+                    <path d="M80 22 Q100 18 120 22" stroke="#D4A574" strokeWidth="0.5" fill="none" />
+                    <path d="M80 24 Q100 28 120 24" stroke="#D4A574" strokeWidth="0.5" fill="none" />
                     <text x="100" y="40" textAnchor="middle" fill="#8B6914" fontSize="9" fontWeight="400" fontFamily="serif" fontStyle="italic">Certificate</text>
                     <text x="100" y="52" textAnchor="middle" fill="#B8860B" fontSize="5" fontFamily="serif" letterSpacing="2">of Excellence</text>
-                    <line x1="60" y1="58" x2="140" y2="58" stroke="#D4A574" strokeWidth="0.3"/>
+                    <line x1="60" y1="58" x2="140" y2="58" stroke="#D4A574" strokeWidth="0.3" />
                     <text x="100" y="70" textAnchor="middle" fill="#94A3B8" fontSize="4" fontFamily="serif">Presented to</text>
-                    <rect x="55" y="75" width="90" height="7" rx="1" fill="#FEF7ED"/>
+                    <rect x="55" y="75" width="90" height="7" rx="1" fill="#FEF7ED" />
                     <text x="100" y="94" textAnchor="middle" fill="#94A3B8" fontSize="4" fontFamily="serif">in recognition of completing</text>
-                    <rect x="50" y="98" width="100" height="6" rx="1" fill="#FEF7ED"/>
-                    <path d="M90 112 L95 118 L100 108 L105 118 L110 112" stroke="#D4A574" strokeWidth="0.8" fill="none"/>
-                    <line x1="30" y1="120" x2="75" y2="120" stroke="#D4A574" strokeWidth="0.3"/>
-                    <line x1="125" y1="120" x2="170" y2="120" stroke="#D4A574" strokeWidth="0.3"/>
+                    <rect x="50" y="98" width="100" height="6" rx="1" fill="#FEF7ED" />
+                    <path d="M90 112 L95 118 L100 108 L105 118 L110 112" stroke="#D4A574" strokeWidth="0.8" fill="none" />
+                    <line x1="30" y1="120" x2="75" y2="120" stroke="#D4A574" strokeWidth="0.3" />
+                    <line x1="125" y1="120" x2="170" y2="120" stroke="#D4A574" strokeWidth="0.3" />
                 </svg>
             );
         case 'premium':
             return (
                 <svg viewBox="0 0 200 140" fill="none" xmlns="http://www.w3.org/2000/svg" className="cb-cert-svg">
-                    <rect width="200" height="140" rx="4" fill="#1E293B"/>
-                    <rect x="6" y="6" width="188" height="128" rx="2" stroke="#F59E0B" strokeWidth="1" opacity="0.6"/>
-                    <rect x="10" y="10" width="180" height="120" rx="1" stroke="#F59E0B" strokeWidth="0.5" opacity="0.3"/>
-                    <line x1="0" y1="0" x2="30" y2="0" stroke="#F59E0B" strokeWidth="3"/>
-                    <line x1="0" y1="0" x2="0" y2="30" stroke="#F59E0B" strokeWidth="3"/>
-                    <line x1="200" y1="0" x2="170" y2="0" stroke="#F59E0B" strokeWidth="3"/>
-                    <line x1="200" y1="0" x2="200" y2="30" stroke="#F59E0B" strokeWidth="3"/>
-                    <line x1="0" y1="140" x2="30" y2="140" stroke="#F59E0B" strokeWidth="3"/>
-                    <line x1="0" y1="140" x2="0" y2="110" stroke="#F59E0B" strokeWidth="3"/>
-                    <line x1="200" y1="140" x2="170" y2="140" stroke="#F59E0B" strokeWidth="3"/>
-                    <line x1="200" y1="140" x2="200" y2="110" stroke="#F59E0B" strokeWidth="3"/>
+                    <rect width="200" height="140" rx="4" fill="#1E293B" />
+                    <rect x="6" y="6" width="188" height="128" rx="2" stroke="#F59E0B" strokeWidth="1" opacity="0.6" />
+                    <rect x="10" y="10" width="180" height="120" rx="1" stroke="#F59E0B" strokeWidth="0.5" opacity="0.3" />
+                    <line x1="0" y1="0" x2="30" y2="0" stroke="#F59E0B" strokeWidth="3" />
+                    <line x1="0" y1="0" x2="0" y2="30" stroke="#F59E0B" strokeWidth="3" />
+                    <line x1="200" y1="0" x2="170" y2="0" stroke="#F59E0B" strokeWidth="3" />
+                    <line x1="200" y1="0" x2="200" y2="30" stroke="#F59E0B" strokeWidth="3" />
+                    <line x1="0" y1="140" x2="30" y2="140" stroke="#F59E0B" strokeWidth="3" />
+                    <line x1="0" y1="140" x2="0" y2="110" stroke="#F59E0B" strokeWidth="3" />
+                    <line x1="200" y1="140" x2="170" y2="140" stroke="#F59E0B" strokeWidth="3" />
+                    <line x1="200" y1="140" x2="200" y2="110" stroke="#F59E0B" strokeWidth="3" />
                     <text x="100" y="32" textAnchor="middle" fill="#F59E0B" fontSize="8" fontWeight="700" fontFamily="serif" letterSpacing="3">CERTIFICATE</text>
                     <text x="100" y="44" textAnchor="middle" fill="#FCD34D" fontSize="5" fontFamily="serif" letterSpacing="1">OF DISTINCTION</text>
-                    <line x1="60" y1="50" x2="140" y2="50" stroke="#F59E0B" strokeWidth="0.5" opacity="0.5"/>
+                    <line x1="60" y1="50" x2="140" y2="50" stroke="#F59E0B" strokeWidth="0.5" opacity="0.5" />
                     <text x="100" y="64" textAnchor="middle" fill="#94A3B8" fontSize="4">This is proudly presented to</text>
-                    <rect x="55" y="69" width="90" height="7" rx="1" fill="#334155"/>
+                    <rect x="55" y="69" width="90" height="7" rx="1" fill="#334155" />
                     <text x="100" y="88" textAnchor="middle" fill="#94A3B8" fontSize="4">for outstanding completion of</text>
-                    <rect x="50" y="92" width="100" height="6" rx="1" fill="#334155"/>
-                    <circle cx="100" cy="114" r="10" fill="none" stroke="#F59E0B" strokeWidth="1"/>
+                    <rect x="50" y="92" width="100" height="6" rx="1" fill="#334155" />
+                    <circle cx="100" cy="114" r="10" fill="none" stroke="#F59E0B" strokeWidth="1" />
                     <text x="100" y="117" textAnchor="middle" fill="#F59E0B" fontSize="8">&#9733;</text>
-                    <line x1="25" y1="126" x2="70" y2="126" stroke="#F59E0B" strokeWidth="0.3"/>
-                    <line x1="130" y1="126" x2="175" y2="126" stroke="#F59E0B" strokeWidth="0.3"/>
+                    <line x1="25" y1="126" x2="70" y2="126" stroke="#F59E0B" strokeWidth="0.3" />
+                    <line x1="130" y1="126" x2="175" y2="126" stroke="#F59E0B" strokeWidth="0.3" />
                 </svg>
             );
         default:
@@ -140,6 +140,8 @@ export default function CourseBuilder() {
     const token = user?.token;
     const [currentStep, setCurrentStep] = useState('basics');
     const [loading, setLoading] = useState(false);
+    const [uploading, setUploading] = useState(false);
+    const [uploadProgress, setUploadProgress] = useState(0);
     const [activeOptionsTab, setActiveOptionsTab] = useState('General');
 
     // Form State
@@ -216,10 +218,38 @@ export default function CourseBuilder() {
         }));
     };
 
-    const handleFileUpload = (e, type) => {
+    const handleFileUpload = async (e, type) => {
         const file = e.target.files[0];
-        if (file) {
-            setFormData(prev => ({ ...prev, [type]: URL.createObjectURL(file) }));
+        if (!file) return;
+
+        setUploading(true);
+        setUploadProgress(0);
+        const data = new FormData();
+        data.append('file', file);
+
+        try {
+            const res = await api.post('/upload', data, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+                onUploadProgress: (progressEvent) => {
+                    const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    setUploadProgress(percentCompleted);
+                }
+            });
+            if (res.data.success) {
+                // Use previewUrl for immediate UI display, but save fileUrl (permanent) to formData
+                setFormData(prev => ({ 
+                    ...prev, 
+                    [type]: res.data.fileUrl,
+                    [`${type}Preview`]: res.data.previewUrl // New field for temporary signed preview
+                }));
+                toast.success('Upload successful!');
+            }
+        } catch (err) {
+            console.error('Upload error:', err);
+            toast.error('Failed to upload file.');
+        } finally {
+            setUploading(false);
+            setUploadProgress(0);
         }
     };
 
@@ -409,6 +439,40 @@ export default function CourseBuilder() {
         }));
     };
 
+    const handleLessonFileUpload = async (e, type) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        setUploading(true);
+        setUploadProgress(0);
+        const data = new FormData();
+        data.append('file', file);
+
+        try {
+            const res = await api.post('/upload', data, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+                onUploadProgress: (progressEvent) => {
+                    const percentCompleted = Math.round((progressEvent.loaded * 100) / progressEvent.total);
+                    setUploadProgress(percentCompleted);
+                }
+            });
+            if (res.data.success) {
+                updateModalData(type, res.data.fileUrl);
+                updateModalData(`${type}Preview`, res.data.previewUrl);
+                if (type === 'videoUrl') {
+                    updateModalData('videoType', 'direct');
+                }
+                toast.success('Upload successful!');
+            }
+        } catch (err) {
+            console.error('Upload error:', err);
+            toast.error('Failed to upload file.');
+        } finally {
+            setUploading(false);
+            setUploadProgress(0);
+        }
+    };
+
     const handlePublish = async (saveStatus = 'Draft') => {
         if (!formData.title.trim()) {
             toast.warning('Please enter a course title.');
@@ -416,8 +480,13 @@ export default function CourseBuilder() {
             return;
         }
 
-        // "Publish" sends to admin for approval (Pending), not directly Published
-        const actualStatus = saveStatus === 'Published' ? 'Pending' : 'Draft';
+        // If it's already published, keep it published on a regular save
+        let actualStatus;
+        if (id && formData.status === 'Published' && saveStatus === 'Draft') {
+            actualStatus = 'Published';
+        } else {
+            actualStatus = saveStatus === 'Published' ? 'Pending' : 'Draft';
+        }
 
         setLoading(true);
         try {
@@ -470,20 +539,15 @@ export default function CourseBuilder() {
                 curriculum: mappedCurriculum
             };
 
-            const res = await axios.post(
-                'http://localhost:5000/api/courses',
-                payload,
-                { headers: { 'x-auth-token': token } }
-            );
+            // Send to actual backend
+            await api.post('/courses', payload);
 
-            if (res.data && res.data.id) {
-                if (actualStatus === 'Pending') {
-                    toast.success('Course submitted for admin approval! You can track its status on your dashboard.');
-                } else {
-                    toast.success('Course saved as draft successfully!');
-                }
-                navigate('/instructor/courses');
+            if (actualStatus === 'Pending') {
+                toast.success('Course submitted for admin approval! You can track its status on your dashboard.');
+            } else {
+                toast.success('Course saved as draft successfully!');
             }
+            navigate('/instructor'); // Adjusted to go back to instructor dashboard directly
         } catch (err) {
             console.error('Course save error:', err);
             const msg = err.response?.data?.details || err.response?.data?.message || 'Failed to save course. Please try again.';
@@ -527,7 +591,7 @@ export default function CourseBuilder() {
                             <div className="cb-toolbar-divider"></div>
                             <button className="cb-toolbar-btn"><strong>B</strong></button>
                             <button className="cb-toolbar-btn"><em>I</em></button>
-                            <button className="cb-toolbar-btn" style={{textDecoration: 'underline'}}>U</button>
+                            <button className="cb-toolbar-btn" style={{ textDecoration: 'underline' }}>U</button>
                             <button className="cb-toolbar-btn">🔗</button>
                             <div className="cb-toolbar-divider"></div>
                             <button className="cb-toolbar-btn">≡</button>
@@ -598,7 +662,7 @@ export default function CourseBuilder() {
                                         <label className="cb-label-sm">Public Course</label>
                                         <button
                                             className={`cb-toggle ${formData.isPublic ? 'on' : ''}`}
-                                            onClick={() => setFormData(prev => ({...prev, isPublic: !prev.isPublic}))}
+                                            onClick={() => setFormData(prev => ({ ...prev, isPublic: !prev.isPublic }))}
                                         >
                                             <span className="cb-toggle-thumb"></span>
                                         </button>
@@ -615,7 +679,7 @@ export default function CourseBuilder() {
                 </div>
 
                 {/* Next Button */}
-                <div className="cb-step-nav" style={{justifyContent: 'flex-end'}}>
+                <div className="cb-step-nav" style={{ justifyContent: 'flex-end' }}>
                     <button className="cb-btn-next" onClick={handleNext}>
                         Next <ChevronRight size={16} />
                     </button>
@@ -637,11 +701,11 @@ export default function CourseBuilder() {
                         <option value="Private">🔒 Private</option>
                         <option value="Password">🔑 Password Protected</option>
                     </select>
-                    <div className="cb-toggle-row" style={{marginTop: '16px'}}>
-                        <label className="cb-label-sm" style={{marginBottom: 0}}>Schedule</label>
+                    <div className="cb-toggle-row" style={{ marginTop: '16px' }}>
+                        <label className="cb-label-sm" style={{ marginBottom: 0 }}>Schedule</label>
                         <button
                             className={`cb-toggle ${formData.schedule ? 'on' : ''}`}
-                            onClick={() => setFormData(prev => ({...prev, schedule: !prev.schedule}))}
+                            onClick={() => setFormData(prev => ({ ...prev, schedule: !prev.schedule }))}
                         >
                             <span className="cb-toggle-thumb"></span>
                         </button>
@@ -652,12 +716,12 @@ export default function CourseBuilder() {
                 <div className="cb-sidebar-card">
                     <label className="cb-label-sm">Featured Image <Sparkles size={12} className="cb-ai-icon" /></label>
                     <div className="cb-upload-box" onClick={() => document.getElementById('thumb-input').click()}>
-                        {formData.thumbnail ? (
-                            <img src={formData.thumbnail} alt="Thumbnail" className="cb-upload-preview" />
+                        {formData.thumbnail || formData.thumbnailPreview ? (
+                            <img src={formData.thumbnailPreview || formData.thumbnail} alt="Thumbnail" className="cb-upload-preview" />
                         ) : (
                             <>
                                 <div className="cb-upload-icon"><Image size={28} color="#94A3B8" /></div>
-                                <button className="cb-btn-upload" type="button">Upload Thumbnail</button>
+                                <button className="cb-btn-upload" type="button" disabled={uploading}>{uploading ? `Uploading... ${uploadProgress}%` : 'Upload Thumbnail'}</button>
                                 <span className="cb-upload-hint">JPEG, PNG, GIF, and WebP formats, up to 50MB</span>
                             </>
                         )}
@@ -668,17 +732,17 @@ export default function CourseBuilder() {
                 {/* Intro Video */}
                 <div className="cb-sidebar-card">
                     <label className="cb-label-sm">Intro Video</label>
-                    {formData.promoVideo ? (
+                    {formData.promoVideo || formData.promoVideoPreview ? (
                         <div className="cb-video-preview-wrap">
-                            {renderVideoPlayer(formData.promoVideo, formData.promoVideoType, 'cb-video-player')}
+                            {renderVideoPlayer(formData.promoVideoPreview || formData.promoVideo, formData.promoVideoType, 'cb-video-player')}
                             <button className="cb-btn-remove-video" onClick={() => removeVideo('intro')}>
                                 <X size={14} /> Remove
                             </button>
                         </div>
                     ) : (
                         <div className="cb-upload-box">
-                            <button className="cb-btn-upload-video" type="button" onClick={() => document.getElementById('video-input').click()}>
-                                <Play size={14} /> Upload Video
+                            <button className="cb-btn-upload-video" type="button" onClick={() => document.getElementById('video-input').click()} disabled={uploading}>
+                                <Play size={14} /> {uploading ? `Uploading... ${uploadProgress}%` : 'Upload Video'}
                             </button>
                             <button className="cb-link-btn" onClick={() => openVideoUrlInput('intro')}>
                                 Add from URL
@@ -805,8 +869,8 @@ export default function CourseBuilder() {
                                             <GripVertical size={14} className="cb-drag-handle" />
                                             <span className="cb-item-icon">
                                                 {item.type === 'lesson' ? <PlayCircle size={16} /> :
-                                                 item.type === 'quiz' ? <HelpCircle size={16} /> :
-                                                 <ClipboardList size={16} />}
+                                                    item.type === 'quiz' ? <HelpCircle size={16} /> :
+                                                        <ClipboardList size={16} />}
                                             </span>
                                             <input
                                                 type="text"
@@ -948,7 +1012,7 @@ export default function CourseBuilder() {
                 </div>
 
                 {/* Certificate Section */}
-                <div className="cb-card" style={{marginTop: '24px'}}>
+                <div className="cb-card" style={{ marginTop: '24px' }}>
                     <div className="cb-card-header">
                         <h3>Certificate</h3>
                         <p>Select a certificate to award your learners.</p>
@@ -962,7 +1026,7 @@ export default function CourseBuilder() {
                             <div
                                 key={template.id}
                                 className={`cb-cert-card ${formData.certificateTemplate === template.id ? 'selected' : ''}`}
-                                onClick={() => setFormData({...formData, certificateTemplate: template.id})}
+                                onClick={() => setFormData({ ...formData, certificateTemplate: template.id })}
                             >
                                 {formData.certificateTemplate === template.id && (
                                     <div className="cb-cert-check"><Check size={12} /></div>
@@ -970,7 +1034,7 @@ export default function CourseBuilder() {
                                 <div className="cb-cert-preview">
                                     {template.id === 'none' ? (
                                         <div className="cb-cert-none">
-                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="1.5"><circle cx="12" cy="12" r="10"/><line x1="4" y1="4" x2="20" y2="20"/></svg>
+                                            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#94A3B8" strokeWidth="1.5"><circle cx="12" cy="12" r="10" /><line x1="4" y1="4" x2="20" y2="20" /></svg>
                                             <span>None</span>
                                         </div>
                                     ) : (
@@ -1058,7 +1122,7 @@ export default function CourseBuilder() {
                             <div className="cb-editor compact">
                                 <div className="cb-editor-toolbar">
                                     <button className="cb-toolbar-btn add-media">🖼 Add media</button>
-                                    <div style={{flex: 1}}></div>
+                                    <div style={{ flex: 1 }}></div>
                                     <button className="cb-toolbar-btn">Visual</button>
                                     <button className="cb-toolbar-btn">Code</button>
                                 </div>
@@ -1067,7 +1131,7 @@ export default function CourseBuilder() {
                                     <div className="cb-toolbar-divider"></div>
                                     <button className="cb-toolbar-btn"><strong>B</strong></button>
                                     <button className="cb-toolbar-btn"><em>I</em></button>
-                                    <button className="cb-toolbar-btn" style={{textDecoration: 'underline'}}>U</button>
+                                    <button className="cb-toolbar-btn" style={{ textDecoration: 'underline' }}>U</button>
                                     <div className="cb-toolbar-divider"></div>
                                     <button className="cb-toolbar-btn">☰</button>
                                     <button className="cb-toolbar-btn">⁝</button>
@@ -1096,30 +1160,39 @@ export default function CourseBuilder() {
                     <div className="cb-modal-right">
                         <div className="cb-field">
                             <label className="cb-label-sm">Featured Image</label>
-                            <div className="cb-upload-box small">
-                                <div className="cb-upload-icon"><Image size={24} color="#94A3B8" /></div>
-                                <button className="cb-btn-upload" type="button">Upload Image</button>
-                                <span className="cb-upload-hint">JPEG, PNG, GIF, and WebP formats, up to 2.93 GB</span>
-                            </div>
+                            {modalConfig.data.image ? (
+                                <div className="cb-upload-box small" onClick={() => document.getElementById('lesson-image-input').click()} style={{ cursor: 'pointer' }}>
+                                    <img src={modalConfig.data.imagePreview || modalConfig.data.image} alt="Preview" style={{ maxWidth: '100%', maxHeight: '100px', objectFit: 'contain' }} />
+                                    <input id="lesson-image-input" type="file" accept="image/*" hidden onChange={(e) => handleLessonFileUpload(e, 'image')} />
+                                </div>
+                            ) : (
+                                <div className="cb-upload-box small" onClick={() => document.getElementById('lesson-image-input').click()} style={{ cursor: 'pointer' }}>
+                                    <div className="cb-upload-icon"><Image size={24} color="#94A3B8" /></div>
+                                    <button className="cb-btn-upload" type="button" disabled={uploading}>{uploading ? `Uploading... ${uploadProgress}%` : 'Upload Image'}</button>
+                                    <span className="cb-upload-hint">JPEG, PNG, GIF, and WebP formats, up to 2.93 GB</span>
+                                    <input id="lesson-image-input" type="file" accept="image/*" hidden onChange={(e) => handleLessonFileUpload(e, 'image')} />
+                                </div>
+                            )}
                         </div>
                         <div className="cb-field">
                             <label className="cb-label-sm">Video</label>
                             {modalConfig.data.videoUrl ? (
                                 <div className="cb-video-preview-wrap small">
-                                    {renderVideoPlayer(modalConfig.data.videoUrl, modalConfig.data.videoType, 'cb-video-player')}
+                                    {renderVideoPlayer(modalConfig.data.videoUrlPreview || modalConfig.data.videoUrl, modalConfig.data.videoType, 'cb-video-player')}
                                     <button className="cb-btn-remove-video" onClick={() => removeVideo('lesson')}>
                                         <X size={14} /> Remove
                                     </button>
                                 </div>
                             ) : (
                                 <div className="cb-upload-box small">
-                                    <button className="cb-btn-upload-video" type="button">
-                                        <Play size={14} /> Upload Video
+                                    <button className="cb-btn-upload-video" type="button" onClick={() => document.getElementById('lesson-video-input').click()} disabled={uploading}>
+                                        <Play size={14} /> {uploading ? `Uploading... ${uploadProgress}%` : 'Upload Video'}
                                     </button>
                                     <button className="cb-link-btn" onClick={() => openVideoUrlInput('lesson')}>
                                         Add from URL
                                     </button>
                                     <span className="cb-upload-hint">MP4, and WebM formats, up to 2.93 GB</span>
+                                    <input id="lesson-video-input" type="file" accept="video/*" hidden onChange={(e) => handleLessonFileUpload(e, 'videoUrl')} />
                                 </div>
                             )}
                             {videoUrlInput.show && videoUrlInput.target === 'lesson' && (
@@ -1159,9 +1232,19 @@ export default function CourseBuilder() {
                         </div>
                         <div className="cb-field">
                             <label className="cb-label-sm">Exercise Files</label>
-                            <button className="cb-btn-upload-attach">
-                                <Paperclip size={16} /> Upload Attachment
-                            </button>
+                            {modalConfig.data.attachment ? (
+                                <div className="cb-upload-box small" onClick={() => document.getElementById('lesson-attachment-input').click()} style={{ cursor: 'pointer' }}>
+                                    <span style={{ fontSize: '13px', color: '#4361EE', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Paperclip size={16} /> File attached
+                                    </span>
+                                    <input id="lesson-attachment-input" type="file" hidden onChange={(e) => handleLessonFileUpload(e, 'attachment')} />
+                                </div>
+                            ) : (
+                                <button className="cb-btn-upload-attach" onClick={() => document.getElementById('lesson-attachment-input').click()} disabled={uploading}>
+                                    <Paperclip size={16} /> {uploading ? `Uploading... ${uploadProgress}%` : 'Upload Attachment'}
+                                    <input id="lesson-attachment-input" type="file" hidden onChange={(e) => handleLessonFileUpload(e, 'attachment')} />
+                                </button>
+                            )}
                         </div>
                     </div>
                 </div>
@@ -1203,7 +1286,7 @@ export default function CourseBuilder() {
                             <div className="cb-editor compact">
                                 <div className="cb-editor-toolbar">
                                     <button className="cb-toolbar-btn add-media">🖼 Add media</button>
-                                    <div style={{flex: 1}}></div>
+                                    <div style={{ flex: 1 }}></div>
                                     <button className="cb-toolbar-btn">Visual</button>
                                     <button className="cb-toolbar-btn">Code</button>
                                 </div>
@@ -1212,7 +1295,7 @@ export default function CourseBuilder() {
                                     <div className="cb-toolbar-divider"></div>
                                     <button className="cb-toolbar-btn"><strong>B</strong></button>
                                     <button className="cb-toolbar-btn"><em>I</em></button>
-                                    <button className="cb-toolbar-btn" style={{textDecoration: 'underline'}}>U</button>
+                                    <button className="cb-toolbar-btn" style={{ textDecoration: 'underline' }}>U</button>
                                     <div className="cb-toolbar-divider"></div>
                                     <button className="cb-toolbar-btn">☰</button>
                                     <button className="cb-toolbar-btn">⁝</button>
@@ -1241,9 +1324,19 @@ export default function CourseBuilder() {
                     <div className="cb-modal-right">
                         <div className="cb-field">
                             <label className="cb-label-sm">Attachments</label>
-                            <button className="cb-btn-upload-attach full">
-                                <Paperclip size={16} /> Upload Attachment
-                            </button>
+                            {modalConfig.data.attachment ? (
+                                <div className="cb-upload-box small" onClick={() => document.getElementById('assignment-attachment-input').click()} style={{ cursor: 'pointer' }}>
+                                    <span style={{ fontSize: '13px', color: '#4361EE', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                        <Paperclip size={16} /> File attached
+                                    </span>
+                                    <input id="assignment-attachment-input" type="file" hidden onChange={(e) => handleLessonFileUpload(e, 'attachment')} />
+                                </div>
+                            ) : (
+                                <button className="cb-btn-upload-attach full" onClick={() => document.getElementById('assignment-attachment-input').click()} disabled={uploading}>
+                                    <Paperclip size={16} /> {uploading ? `Uploading... ${uploadProgress}%` : 'Upload Attachment'}
+                                    <input id="assignment-attachment-input" type="file" hidden onChange={(e) => handleLessonFileUpload(e, 'attachment')} />
+                                </button>
+                            )}
                         </div>
                         <div className="cb-field">
                             <label className="cb-label-sm">Time Limit</label>
@@ -1267,7 +1360,7 @@ export default function CourseBuilder() {
                             </div>
                         </div>
                         <div className="cb-toggle-row">
-                            <label className="cb-label-sm" style={{marginBottom: 0}}>Set Deadline From Assignment Start Time</label>
+                            <label className="cb-label-sm" style={{ marginBottom: 0 }}>Set Deadline From Assignment Start Time</label>
                             <button className={`cb-toggle ${modalConfig.data.setDeadline ? 'on' : ''}`} onClick={() => updateModalData('setDeadline', !modalConfig.data.setDeadline)}>
                                 <span className="cb-toggle-thumb"></span>
                             </button>
@@ -1292,7 +1385,7 @@ export default function CourseBuilder() {
                             </div>
                         </div>
                         <div className="cb-toggle-row">
-                            <label className="cb-label-sm" style={{marginBottom: 0}}>Allow Assignment Resubmission</label>
+                            <label className="cb-label-sm" style={{ marginBottom: 0 }}>Allow Assignment Resubmission</label>
                             <button className={`cb-toggle ${modalConfig.data.allowResubmission ? 'on' : ''}`} onClick={() => updateModalData('allowResubmission', !modalConfig.data.allowResubmission)}>
                                 <span className="cb-toggle-thumb"></span>
                             </button>
@@ -1316,14 +1409,14 @@ export default function CourseBuilder() {
     // ==================== RENDER QUIZ MODAL ====================
     const renderQuizModal = () => {
         const questionTypes = [
-            { id: 'tf', label: 'True/False', color: '#4361EE', icon: <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#4361EE"/><text x="10" y="14" textAnchor="middle" fill="white" fontSize="10" fontWeight="700">TF</text></svg> },
-            { id: 'mc', label: 'Multiple Choice', color: '#22C55E', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#22C55E"/><path d="M6 10l3 3 5-6" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/></svg> },
-            { id: 'essay', label: 'Open Ended/Essay', color: '#EF4444', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#FECACA"/><rect x="5" y="6" width="10" height="2" rx="1" fill="#EF4444"/><rect x="5" y="10" width="8" height="2" rx="1" fill="#EF4444" opacity="0.6"/></svg> },
-            { id: 'fill', label: 'Fill in the Blanks', color: '#F59E0B', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#FEF3C7"/><rect x="5" y="9" width="10" height="3" rx="1" fill="#F59E0B"/></svg> },
-            { id: 'short', label: 'Short Answer', color: '#8B5CF6', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#EDE9FE"/><text x="10" y="14" textAnchor="middle" fill="#8B5CF6" fontSize="12" fontWeight="700">Aa</text></svg> },
-            { id: 'match', label: 'Matching', color: '#6366F1', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#E0E7FF"/><rect x="4" y="5" width="5" height="4" rx="1" fill="#6366F1"/><rect x="11" y="11" width="5" height="4" rx="1" fill="#6366F1"/><line x1="9" y1="7" x2="11" y2="13" stroke="#6366F1" strokeWidth="1.5"/></svg> },
-            { id: 'image', label: 'Image Answering', color: '#10B981', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#D1FAE5"/><rect x="4" y="5" width="12" height="8" rx="2" fill="#10B981" opacity="0.5"/><circle cx="8" cy="8" r="2" fill="#10B981"/></svg> },
-            { id: 'order', label: 'Ordering', color: '#3B82F6', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#DBEAFE"/><text x="7" y="9" fill="#3B82F6" fontSize="5" fontWeight="700">1</text><text x="12" y="9" fill="#3B82F6" fontSize="5" fontWeight="700">↕</text><text x="7" y="16" fill="#3B82F6" fontSize="5" fontWeight="700">2</text></svg> }
+            { id: 'tf', label: 'True/False', color: '#4361EE', icon: <svg width="20" height="20" viewBox="0 0 20 20"><circle cx="10" cy="10" r="9" fill="#4361EE" /><text x="10" y="14" textAnchor="middle" fill="white" fontSize="10" fontWeight="700">TF</text></svg> },
+            { id: 'mc', label: 'Multiple Choice', color: '#22C55E', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#22C55E" /><path d="M6 10l3 3 5-6" stroke="white" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg> },
+            { id: 'essay', label: 'Open Ended/Essay', color: '#EF4444', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#FECACA" /><rect x="5" y="6" width="10" height="2" rx="1" fill="#EF4444" /><rect x="5" y="10" width="8" height="2" rx="1" fill="#EF4444" opacity="0.6" /></svg> },
+            { id: 'fill', label: 'Fill in the Blanks', color: '#F59E0B', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#FEF3C7" /><rect x="5" y="9" width="10" height="3" rx="1" fill="#F59E0B" /></svg> },
+            { id: 'short', label: 'Short Answer', color: '#8B5CF6', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#EDE9FE" /><text x="10" y="14" textAnchor="middle" fill="#8B5CF6" fontSize="12" fontWeight="700">Aa</text></svg> },
+            { id: 'match', label: 'Matching', color: '#6366F1', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#E0E7FF" /><rect x="4" y="5" width="5" height="4" rx="1" fill="#6366F1" /><rect x="11" y="11" width="5" height="4" rx="1" fill="#6366F1" /><line x1="9" y1="7" x2="11" y2="13" stroke="#6366F1" strokeWidth="1.5" /></svg> },
+            { id: 'image', label: 'Image Answering', color: '#10B981', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#D1FAE5" /><rect x="4" y="5" width="12" height="8" rx="2" fill="#10B981" opacity="0.5" /><circle cx="8" cy="8" r="2" fill="#10B981" /></svg> },
+            { id: 'order', label: 'Ordering', color: '#3B82F6', icon: <svg width="20" height="20" viewBox="0 0 20 20"><rect x="1" y="1" width="18" height="18" rx="4" fill="#DBEAFE" /><text x="7" y="9" fill="#3B82F6" fontSize="5" fontWeight="700">1</text><text x="12" y="9" fill="#3B82F6" fontSize="5" fontWeight="700">↕</text><text x="7" y="16" fill="#3B82F6" fontSize="5" fontWeight="700">2</text></svg> }
         ];
 
         const questions = modalConfig.data.questions || [];
@@ -1423,13 +1516,13 @@ export default function CourseBuilder() {
                                 </select>
                             </div>
                             <div className="cb-toggle-row">
-                                <label className="cb-label-sm" style={{marginBottom: 0}}>Hide Quiz Time</label>
+                                <label className="cb-label-sm" style={{ marginBottom: 0 }}>Hide Quiz Time</label>
                                 <button className={`cb-toggle ${settings.hideQuizTime ? 'on' : ''}`} onClick={() => updateSettings('hideQuizTime', !settings.hideQuizTime)}>
                                     <span className="cb-toggle-thumb"></span>
                                 </button>
                             </div>
                             <div className="cb-toggle-row">
-                                <label className="cb-label-sm" style={{marginBottom: 0}}>Auto Start</label>
+                                <label className="cb-label-sm" style={{ marginBottom: 0 }}>Auto Start</label>
                                 <button className={`cb-toggle ${settings.autoStart ? 'on' : ''}`} onClick={() => updateSettings('autoStart', !settings.autoStart)}>
                                     <span className="cb-toggle-thumb"></span>
                                 </button>
@@ -1464,7 +1557,7 @@ export default function CourseBuilder() {
                             <text x="72" y="87" textAnchor="middle" fill="#94A3B8" fontSize="7" fontWeight="600">D</text>
                             <rect x="84" y="81" width="28" height="5" rx="2.5" fill="#CBD5E1" />
                         </svg>
-                        <p>Enter a quiz title to begin. Choose from a variety of<br/>question types to keep things interesting!</p>
+                        <p>Enter a quiz title to begin. Choose from a variety of<br />question types to keep things interesting!</p>
                     </div>
                 );
             }
@@ -1710,7 +1803,7 @@ export default function CourseBuilder() {
                             value={selectedQ.explanation || ''}
                             onChange={(e) => updateQuestionField('explanation', e.target.value)}
                             rows={3}
-                            style={{minHeight: '80px'}}
+                            style={{ minHeight: '80px' }}
                         ></textarea>
                     </div>
                     <div className="cb-field">
@@ -1758,7 +1851,7 @@ export default function CourseBuilder() {
                             <div className="quiz-questions-section">
                                 <div className="quiz-questions-header">
                                     <span>Questions</span>
-                                    <div style={{position: 'relative'}}>
+                                    <div style={{ position: 'relative' }}>
                                         <button className="cb-btn-add-q" onClick={() => setQuestionTypeDropdown(!questionTypeDropdown)}>
                                             <Plus size={14} />
                                         </button>
@@ -1777,7 +1870,7 @@ export default function CourseBuilder() {
                                 </div>
                                 <div className="quiz-questions-list">
                                     {questions.length === 0 ? (
-                                        <p className="cb-muted" style={{padding: '12px 0'}}>No questions added yet.</p>
+                                        <p className="cb-muted" style={{ padding: '12px 0' }}>No questions added yet.</p>
                                     ) : (
                                         questions.map((q, i) => (
                                             <div

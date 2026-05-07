@@ -1,20 +1,35 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Heart, Trash2, ShoppingCart, Play } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import api from '../api';
 import './Wishlist.css';
 
 export default function Wishlist() {
     const navigate = useNavigate();
+    const [wishlistItems, setWishlistItems] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-    // Mock Data
-    const [wishlistItems, setWishlistItems] = useState([
-        { id: 1, title: 'Complete Web Developer Bootcamp', category: 'Development', instructor: 'Dr. Angela Yu', price: 89.99, rating: 4.8 },
-        { id: 3, title: 'The Complete Digital Marketing Course', category: 'Marketing', instructor: 'Rob Percival', price: 79.99, rating: 4.6 }
-    ]);
+    useEffect(() => {
+        const fetchWishlist = async () => {
+            try {
+                const res = await api.get('/user/wishlist');
+                setWishlistItems(res.data);
+            } catch (err) {
+                console.error("Error fetching wishlist:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchWishlist();
+    }, []);
 
-    const handleRemove = (id) => {
-        // Basic collapse animation simulation state change
-        setWishlistItems(wishlistItems.filter(item => item.id !== id));
+    const handleRemove = async (id) => {
+        try {
+            await api.delete(`/user/wishlist/${id}`);
+            setWishlistItems(wishlistItems.filter(item => item.id !== id));
+        } catch (err) {
+            console.error("Error removing from wishlist:", err);
+        }
     };
 
     return (

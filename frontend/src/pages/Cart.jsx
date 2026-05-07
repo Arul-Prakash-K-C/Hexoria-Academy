@@ -1,33 +1,52 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Trash2, ShieldCheck, ArrowRight, CreditCard, Lock } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import api from '../api';
 import './Cart.css';
 
 export default function Cart() {
-    const [cartItems, setCartItems] = useState([
-        { id: 1, title: 'Complete Web Developer Bootcamp', category: 'Development', instructor: 'Dr. Angela Yu', price: 89.99 },
-        { id: 2, title: 'AWS Certified Solutions Architect', category: 'IT & Software', instructor: 'Stephane Maarek', price: 110.00 }
-    ]);
-
+    const [cartItems, setCartItems] = useState([]);
+    const [loading, setLoading] = useState(true);
     const [isCheckingOut, setIsCheckingOut] = useState(false);
     const [paymentSuccess, setPaymentSuccess] = useState(false);
     const navigate = useNavigate();
 
-    const handleRemove = (id) => {
-        // PRD: Item removal -> Smooth collapse 
-        setCartItems(cartItems.filter(item => item.id !== id));
+    useEffect(() => {
+        const fetchCart = async () => {
+            try {
+                const res = await api.get('/user/cart');
+                setCartItems(res.data);
+            } catch (err) {
+                console.error("Error fetching cart:", err);
+            } finally {
+                setLoading(false);
+            }
+        };
+        fetchCart();
+    }, []);
+
+    const handleRemove = async (id) => {
+        try {
+            await api.delete(`/user/cart/${id}`);
+            setCartItems(cartItems.filter(item => item.id !== id));
+        } catch (err) {
+            console.error("Error removing from cart:", err);
+        }
     };
 
-    const handleCheckoutProcess = (e) => {
+    const handleCheckoutProcess = async (e) => {
         e.preventDefault();
         setIsCheckingOut(true);
-        // PRD: Payment processing -> Animated loading dots
-        setTimeout(() => {
-            setIsCheckingOut(false);
+        
+        try {
+            // Simulate payment and enrollment
+            // In a real app, this would call a payment API and then enroll
             setPaymentSuccess(true);
-            // Fast forward redirect to dashboard after success
             setTimeout(() => navigate('/dashboard'), 2000);
-        }, 2500);
+        } catch (err) {
+            console.error("Checkout error:", err);
+            setIsCheckingOut(false);
+        }
     };
 
     const totalPrice = cartItems.reduce((acc, current) => acc + current.price, 0).toFixed(2);

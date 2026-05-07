@@ -16,7 +16,16 @@ export default function Register() {
     const [isLoading, setIsLoading] = useState(false);
 
     const navigate = useNavigate();
-    const { registerServer } = useAuth(); // fetch API context
+    const { registerServer, user } = useAuth(); // fetch API context
+
+    // Redirect if already logged in
+    React.useEffect(() => {
+        if (user && user.token) {
+            if (user.role === 'admin') navigate('/admin');
+            else if (user.role === 'instructor') navigate('/instructor');
+            else navigate('/dashboard');
+        }
+    }, [user, navigate]);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -31,7 +40,10 @@ export default function Register() {
         const response = await registerServer(formData.fullName, formData.email, formData.password, formData.role);
 
         if (response.success) {
-            navigate('/login');
+            // PRD Fix: Automatically login and redirect to dashboard instead of login page
+            if (formData.role === 'admin') navigate('/admin');
+            else if (formData.role === 'instructor') navigate('/instructor');
+            else navigate('/dashboard');
         } else {
             setErrorMsg(response.message);
             setIsLoading(false);

@@ -136,6 +136,15 @@
     position: relative;
 }
 
+.quiz-container {
+    background-color: #fff;
+    color: #1a1a1a;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    flex: 1;
+}
+
 .simulated-video {
     width: 100%;
     height: 100%;
@@ -143,6 +152,14 @@
     align-items: center;
     justify-content: center;
     position: relative;
+    background-color: #000;
+}
+
+.main-video-element {
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    object-fit: contain;
 }
 
 .play-icon-large {

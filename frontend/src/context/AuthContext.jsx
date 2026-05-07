@@ -1,5 +1,5 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 export const AuthContext = createContext();
 
@@ -17,13 +17,12 @@ export const AuthProvider = ({ children }) => {
         }
 
         try {
-            const res = await axios.get('http://localhost:5000/api/auth/me', {
-                headers: { 'x-auth-token': token }
-            });
+            const res = await api.get('/auth/me');
             setUser({ ...res.data, token });
         } catch (err) {
-            console.error(err);
+            console.error('Check user error:', err);
             localStorage.removeItem('token');
+            setUser(null);
         } finally {
             setLoading(false);
         }
@@ -35,22 +34,29 @@ export const AuthProvider = ({ children }) => {
 
     const loginServer = async (email, password, role) => {
         try {
-            const res = await axios.post('http://localhost:5000/api/auth/login', { email, password, role });
+            const res = await api.post('/auth/login', { email, password, role });
             localStorage.setItem('token', res.data.token);
             setUser({ ...res.data.user, token: res.data.token });
             return { success: true };
         } catch (err) {
-            return { success: false, message: err.response?.data?.message || 'Login failed' };
+            if (err.response && err.response.data && err.response.data.message) {
+                return { success: false, message: err.response.data.message };
+            }
+            return { success: false, message: 'Login failed' };
         }
     };
 
     const registerServer = async (fullName, email, password, role) => {
         try {
-            const res = await axios.post('http://localhost:5000/api/auth/register', { fullName, email, password, role });
-            // Optionally auto-login, but PRD standard is to redirect.
+            const res = await api.post('/auth/register', { fullName, email, password, role });
+            localStorage.setItem('token', res.data.token);
+            setUser({ ...res.data.user, token: res.data.token });
             return { success: true };
         } catch (err) {
-            return { success: false, message: err.response?.data?.message || 'Registration failed' };
+            if (err.response && err.response.data && err.response.data.message) {
+                return { success: false, message: err.response.data.message };
+            }
+            return { success: false, message: 'Registration failed' };
         }
     };
 
@@ -59,13 +65,10 @@ export const AuthProvider = ({ children }) => {
         setUser(null);
     };
 
-    // Keep original wrapper functions for backwards compatibility if needed, but 
-    // export the real ones.
-    const login = (role) => setUser({ role }); // Mock fallback just in case
     const logout = () => logoutServer();
 
     return (
-        <AuthContext.Provider value={{ user, loading, loginServer, registerServer, logoutServer, login, logout }}>
+        <AuthContext.Provider value={{ user, loading, loginServer, registerServer, logoutServer, logout }}>
             {!loading && children}
         </AuthContext.Provider>
     );

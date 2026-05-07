@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../api';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useConfirm } from '../context/ConfirmContext';
@@ -31,9 +31,7 @@ export default function InstructorCourses() {
         if (!token) { setLoading(false); return; }
         setLoading(true);
         try {
-            const res = await axios.get('http://localhost:5000/api/courses/instructor', {
-                headers: { 'x-auth-token': token }
-            });
+            const res = await api.get('/courses/instructor');
             setCourses(res.data);
         } catch (err) {
             console.error('Error fetching instructor courses:', err);
@@ -51,9 +49,7 @@ export default function InstructorCourses() {
         });
         if (!confirmed) return;
         try {
-            await axios.delete(`http://localhost:5000/api/courses/${courseId}`, {
-                headers: { 'x-auth-token': token }
-            });
+            await api.delete(`/courses/${courseId}`);
             setCourses(courses.filter(c => c.id !== courseId));
             toast.success(`"${title}" has been deleted.`);
         } catch (err) {

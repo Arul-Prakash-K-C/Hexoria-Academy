@@ -9,7 +9,12 @@ const pool = require('../config/db');
 // @access  Public
 router.post('/register', async (req, res) => {
     try {
-        const { fullName, email, password, role } = req.body;
+        const { fullName, password, role } = req.body;
+        const email = req.body.email ? req.body.email.toLowerCase().trim() : '';
+
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Email and password are required' });
+        }
 
         // Check if user exists
         const userCheck = await pool.query('SELECT * FROM users WHERE email = $1', [email]);
@@ -23,7 +28,7 @@ router.post('/register', async (req, res) => {
 
         // Insert user
         const newUser = await pool.query(
-            'INSERT INTO users (full_name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id, full_name, email, role',
+            'INSERT INTO users (full_name, email, password_hash, role) VALUES ($1, $2, $3, $4) RETURNING id, full_name, email, role, created_at',
             [fullName, email, passwordHash, role]
         );
 
@@ -50,7 +55,12 @@ router.post('/register', async (req, res) => {
 // @access  Public
 router.post('/login', async (req, res) => {
     try {
-        const { email, password, role } = req.body;
+        const { password, role } = req.body;
+        const email = req.body.email ? req.body.email.toLowerCase().trim() : '';
+
+        if (!email || !password) {
+            return res.status(400).json({ message: 'Email and password are required' });
+        }
 
         // Find user by email
         const userResult = await pool.query('SELECT * FROM users WHERE email = $1', [email]);

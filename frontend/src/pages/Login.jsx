@@ -10,7 +10,16 @@ export default function Login() {
     const [isLoading, setIsLoading] = useState(false);
 
     const navigate = useNavigate();
-    const { loginServer, login } = useAuth(); // getting both
+    const { loginServer, user } = useAuth(); // getting real server login and user state
+
+    // Redirect if already logged in
+    React.useEffect(() => {
+        if (user && user.token) {
+            if (user.role === 'admin') navigate('/admin');
+            else if (user.role === 'instructor') navigate('/instructor');
+            else navigate('/dashboard');
+        }
+    }, [user, navigate]);
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
