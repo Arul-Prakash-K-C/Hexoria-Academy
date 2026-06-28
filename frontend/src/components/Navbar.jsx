@@ -79,8 +79,8 @@ export default function Navbar() {
                                 <Settings size={20} />
                             </Link>
 
-                            <button onClick={handleLogout} className="btn-secondary btn-sm ml-4 flex items-center gap-2">
-                                <LogOut size={16} /> Logout
+                            <button onClick={handleLogout} className="logout-btn ml-4">
+                                <LogOut size={16} className="logout-icon" /> Logout
                             </button>
                         </div>
                     )}

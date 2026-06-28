@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../api';
-import { PlayCircle, Clock } from 'lucide-react';
+import { PlayCircle, Clock, Award } from 'lucide-react';
+import { useToast } from '../context/ToastContext';
 import { AuthContext } from '../context/AuthContext';
 import './Dashboard.css';
 
@@ -10,6 +11,7 @@ export default function MyCourses() {
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
+    const toast = useToast();
 
     useEffect(() => {
         const fetchMyCourses = async () => {
@@ -74,11 +76,26 @@ export default function MyCourses() {
                                         ></div>
                                     </div>
                                     <button
-                                        className="btn btn-primary w-full"
-                                        onClick={() => navigate(`/learn/${course.id}`)}
+                                        className="btn btn-primary w-full mb-2"
+                                        onClick={() => navigate(course.progress_percentage === 100 ? `/course/${course.id}` : `/learn/${course.id}`)}
                                     >
-                                        {course.progress_percentage === 0 ? 'Start Course' : course.progress_percentage === 100 ? 'Review Course' : 'Continue Learning'}
+                                        {course.progress_percentage === 0 ? 'Start Course' : course.progress_percentage === 100 ? 'View preview/course' : 'Continue Learning'}
                                     </button>
+                                    {course.progress_percentage === 100 && (
+                                        <button
+                                            className="btn btn-secondary w-full flex items-center justify-center gap-2 border-2"
+                                            onClick={async () => {
+                                                try {
+                                                    const res = await api.post(`/learn/${course.id}/certificate`);
+                                                    navigate(`/certificate/${res.data.certificate_code}`);
+                                                } catch (err) {
+                                                    toast.error("Error retrieving certificate");
+                                                }
+                                            }}
+                                        >
+                                            <Award size={18} /> View Certificate
+                                        </button>
+                                    )}
                                 </div>
                             </div>
                         </div>

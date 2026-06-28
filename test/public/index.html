@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hexoria Testing Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #00C2A8;
+            --primary-dark: #00A892;
+            --dark: #0F172A;
+            --light: #F1F5F9;
+            --bg: #F8FAFC;
+            --success: #22C55E;
+            --success-bg: #DCFCE7;
+            --fail: #EF4444;
+            --fail-bg: #FEE2E2;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --card: #FFFFFF;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--dark);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            background: var(--card);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.06);
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 24px;
+            margin-bottom: 32px;
+        }
+        header h1 { font-size: 26px; font-weight: 800; }
+        header p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+
+        .btn-run {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-run:hover { background: var(--primary-dark); transform: translateY(-1px); }
+        .btn-run:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+        .btn-run .spinner {
+            display: none;
+            width: 18px; height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        .btn-run.running .spinner { display: inline-block; }
+        .btn-run.running .btn-text { display: none; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 14px;
+            background: var(--light);
+            transition: background 0.3s ease;
+        }
+        .stat-card.passed { background: var(--success-bg); }
+        .stat-card.failed { background: var(--fail-bg); }
+        .stat-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        .stat-card.passed .stat-label { color: var(--success); }
+        .stat-card.failed .stat-label { color: var(--fail); }
+        .stat-value { font-size: 28px; font-weight: 800; transition: color 0.3s ease; }
+        .stat-card.passed .stat-value { color: var(--success); }
+        .stat-card.failed .stat-value { color: var(--fail); }
+
+        table { width: 100%; border-collapse: collapse; }
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--muted);
+            border-bottom: 2px solid var(--border);
+        }
+        td {
+            padding: 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+        tr.active-row { background-color: #f8fafc; }
+        td:first-child { font-weight: 600; }
+        td:nth-child(2) { color: var(--muted); }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            transition: all 0.3s ease;
+        }
+        .badge-pass { background: var(--success-bg); color: var(--success); }
+        .badge-fail { background: var(--fail-bg); color: var(--fail); }
+        .badge-pending { background: var(--light); color: var(--muted); }
+        .badge-running { background: #DBEAFE; color: #2563EB; animation: pulse 1.5s infinite; }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        .error-box {
+            margin-top: 20px;
+            padding: 16px;
+            background: var(--fail-bg);
+            color: var(--fail);
+            border-radius: 10px;
+            font-size: 13px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>Automated Testing Dashboard</h1>
+                <p>Live End-to-End Test Suite for Hexoria LMS</p>
+            </div>
+            <button id="runBtn" class="btn-run">
+                <span class="btn-text">&#9654; Start Test Suite</span>
+                <span class="spinner"></span>
+                <span class="running-text" style="display:none">Running Tests...</span>
+            </button>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-label">Total Tests</div>
+                <div class="stat-value" id="totalCount">10</div>
+            </div>
+            <div class="stat-card passed">
+                <div class="stat-label">Passed</div>
+                <div class="stat-value" id="passCount">0</div>
+            </div>
+            <div class="stat-card failed">
+                <div class="stat-label">Failed</div>
+                <div class="stat-value" id="failCount">0</div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Test Case</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="testResults"></tbody>
+        </table>
+
+        <div class="error-box" id="errorBox"></div>
+    </div>
+
+    <script>
+        const runBtn = document.getElementById('runBtn');
+        const tbody = document.getElementById('testResults');
+        const passCountEl = document.getElementById('passCount');
+        const failCountEl = document.getElementById('failCount');
+        const errorBox = document.getElementById('errorBox');
+
+        const expectedTests = [
+            "User Registration", "User Login", "Course Creation",
+            "Course Enrolment", "Video Access", "Progress Tracking",
+            "Payment Process", "Certificate Generation", "Profile Update", "Notifications",
+            "API: Register User", "API: Login User", "API: Fetch Courses", "API: Fetch User Profile"
+        ];
+        
+        let passCount = 0;
+        let failCount = 0;
+        let eventSource = null;
+
+        function resetUI() {
+            errorBox.style.display = 'none';
+            document.getElementById('totalCount').textContent = expectedTests.length;
+            passCount = 0;
+            failCount = 0;
+            passCountEl.textContent = '0';
+            failCountEl.textContent = '0';
+            tbody.innerHTML = expectedTests.map(function(name, index) {
+                return '<tr id="row-' + index + '">' +
+                    '<td>' + name + '</td>' +
+                    '<td id="time-' + index + '">--</td>' +
+                    '<td id="status-' + index + '"><span class="badge badge-pending">PENDING</span></td>' +
+                '</tr>';
+            }).join('');
+        }
+        resetUI();
+
+        function updateTestResult(title, status, duration) {
+            const index = expectedTests.indexOf(title);
+            if (index !== -1) {
+                const statusCell = document.getElementById('status-' + index);
+                const timeCell = document.getElementById('time-' + index);
+                
+                if (status === 'passed') {
+                    passCount++;
+                    passCountEl.textContent = passCount;
+                    statusCell.innerHTML = '<span class="badge badge-pass">PASS</span>';
+                } else {
+                    failCount++;
+                    failCountEl.textContent = failCount;
+                    statusCell.innerHTML = '<span class="badge badge-fail">FAIL</span>';
+                }
+                
+                timeCell.textContent = (duration / 1000).toFixed(1) + 's';
+                document.getElementById('row-' + index).classList.remove('active-row');
+                
+                // Set the next pending test to running
+                if (index + 1 < expectedTests.length && document.getElementById('status-' + (index + 1)).innerHTML.includes('PENDING')) {
+                    document.getElementById('status-' + (index + 1)).innerHTML = '<span class="badge badge-running">RUNNING...</span>';
+                    document.getElementById('row-' + (index + 1)).classList.add('active-row');
+                }
+            }
+        }
+
+        runBtn.addEventListener('click', function() {
+            if (eventSource) {
+                eventSource.close();
+            }
+            
+            runBtn.disabled = true;
+            runBtn.classList.add('running');
+            runBtn.querySelector('.running-text').style.display = 'inline';
+            resetUI();
+            
+            // Mark the first test as running
+            document.getElementById('status-0').innerHTML = '<span class="badge badge-running">RUNNING...</span>';
+            document.getElementById('row-0').classList.add('active-row');
+
+            eventSource = new EventSource('/stream-tests');
+
+            eventSource.onmessage = function(event) {
+                try {
+                    const msg = JSON.parse(event.data);
+                    
+                    if (msg.type === 'result') {
+                        updateTestResult(msg.data.title, msg.data.status, msg.data.duration);
+                    } else if (msg.type === 'done') {
+                        eventSource.close();
+                        runBtn.disabled = false;
+                        runBtn.classList.remove('running');
+                        runBtn.querySelector('.running-text').style.display = 'none';
+                        
+                        // Mark any remaining pending tests as NOT RUN/FAIL
+                        for (let i = 0; i < expectedTests.length; i++) {
+                            const statusCell = document.getElementById('status-' + i);
+                            if (statusCell.innerHTML.includes('PENDING') || statusCell.innerHTML.includes('RUNNING')) {
+                                statusCell.innerHTML = '<span class="badge badge-fail">SKIPPED</span>';
+                                failCount++;
+                                failCountEl.textContent = failCount;
+                                document.getElementById('row-' + i).classList.remove('active-row');
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.error("Error parsing SSE data", e);
+                }
+            };
+
+            eventSource.onerror = function(error) {
+                console.error("SSE Error:", error);
+                eventSource.close();
+                errorBox.textContent = 'Connection lost to test server. See console for details.';
+                errorBox.style.display = 'block';
+                runBtn.disabled = false;
+                runBtn.classList.remove('running');
+                runBtn.querySelector('.running-text').style.display = 'none';
+            };
+        });
+    </script>
+</body>
+</html>

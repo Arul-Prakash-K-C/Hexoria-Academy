@@ -1,5 +1,5 @@
-import React, { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
+import React, { useState, useContext, useEffect } from 'react';
 import api from '../api';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -9,8 +9,9 @@ import {
     Image, PlayCircle, DollarSign, Eye, HelpCircle, Sparkles, X,
     Trash2, Globe, Clock, Plus, GripVertical, Play, Edit3, ChevronDown,
     ArrowLeft, Upload, Link, Paperclip, Search, ToggleLeft, ToggleRight,
-    BookOpen, ClipboardList, Save
+    BookOpen, ClipboardList, Save, Zap
 } from 'lucide-react';
+import QuizParser from '../components/QuizParser';
 
 const certificateTemplates = [
     { id: 'none', name: 'None' },
@@ -135,11 +136,13 @@ const CertPreview = ({ templateId }) => {
 
 export default function CourseBuilder() {
     const navigate = useNavigate();
+    const { id } = useParams();
     const { user } = useContext(AuthContext);
     const toast = useToast();
     const token = user?.token;
     const [currentStep, setCurrentStep] = useState('basics');
     const [loading, setLoading] = useState(false);
+    const [isFetching, setIsFetching] = useState(!!id);
     const [uploading, setUploading] = useState(false);
     const [uploadProgress, setUploadProgress] = useState(0);
     const [activeOptionsTab, setActiveOptionsTab] = useState('General');
@@ -188,6 +191,7 @@ export default function CourseBuilder() {
     const [quizTab, setQuizTab] = useState('details');
     const [questionTypeDropdown, setQuestionTypeDropdown] = useState(false);
     const [selectedQuestionIdx, setSelectedQuestionIdx] = useState(null);
+    const [showParser, setShowParser] = useState(false);
 
     // Quiz settings defaults
     const defaultQuizSettings = {
@@ -209,6 +213,103 @@ export default function CourseBuilder() {
         { id: 'curriculum', label: 'Curriculum', num: 2 },
         { id: 'additional', label: 'Additional', num: 3 }
     ];
+
+    useEffect(() => {
+        const fetchCourseData = async () => {
+            if (!id) return;
+            try {
+                const res = await api.get(`/courses/${id}`);
+                const course = res.data;
+
+                // Map Metadata
+                setFormData({
+                    title: course.title || '',
+                    description: course.description || '',
+                    price: course.price || '',
+                    salePrice: course.sale_price || '',
+                    category: course.category || 'Development',
+                    difficulty: course.level || '',
+                    maxStudents: course.max_students || '',
+                    isPublic: course.status !== 'Private',
+                    visibility: course.status === 'Private' ? 'Private' : 'Public',
+                    schedule: false,
+                    thumbnail: course.image_url || null,
+                    promoVideo: course.promo_video_url || null,
+                    priceType: course.price > 0 ? 'Paid' : 'Free',
+                    whatWillILearn: course.what_will_i_learn || '',
+                    targetAudience: course.target_audience || '',
+                    materialsIncluded: course.materials_included || '',
+                    requirements: course.requirements || '',
+                    durationHours: Math.floor(course.duration / 60) || 0,
+                    durationMinutes: course.duration % 60 || 0,
+                    certificateTemplate: course.certificate_template || 'none',
+                    status: course.status
+                });
+
+                // Map Curriculum
+                if (course.curriculum && Array.isArray(course.curriculum)) {
+                    const mappedCurriculum = course.curriculum.map(section => ({
+                        id: section.id,
+                        title: section.title,
+                        items: [
+                            ...(section.lessons || []).map(l => ({
+                                id: l.id,
+                                type: 'lesson',
+                                title: l.title,
+                                videoUrl: l.video_url,
+                                videoType: l.video_url?.includes('youtube.com') || l.video_url?.includes('youtu.be') ? 'youtube' : l.video_url?.includes('vimeo.com') ? 'vimeo' : 'direct',
+                                content: l.content || '',
+                                duration: l.duration
+                            })),
+                            ...(section.quizzes || []).map(q => ({
+                                id: q.id,
+                                type: 'quiz',
+                                title: q.title,
+                                questions: (q.questions || []).map(quest => {
+                                    const isTF = quest.options?.length === 2 && quest.options.includes('True') && quest.options.includes('False');
+                                    const isMC = !isTF && quest.options?.length > 0;
+                                    const type = isTF ? 'tf' : (isMC ? 'mc' : 'short');
+                                    
+                                    return {
+                                        id: quest.id,
+                                        text: quest.question_text,
+                                        type: type,
+                                        label: isTF ? 'True/False' : (isMC ? 'Multiple Choice' : 'Short Answer'),
+                                        points: 1,
+                                        answers: quest.options?.map((opt, optIdx) => ({
+                                            id: optIdx,
+                                            text: opt,
+                                            correct: isMC ? (String(optIdx) === quest.correct_answer) : (opt === quest.correct_answer)
+                                        })) || [],
+                                        answer: quest.correct_answer
+                                    };
+                                }),
+                                settings: q.settings || defaultQuizSettings
+                            })),
+                            ...(section.assignments || []).map(a => ({
+                                id: a.id,
+                                type: 'assignment',
+                                title: a.title,
+                                content: a.content,
+                                totalPoints: a.total_points,
+                                passPoints: a.pass_points,
+                                timeLimit: a.time_limit,
+                                timeLimitUnit: a.time_limit_unit || 'Weeks'
+                            }))
+                        ].sort((a, b) => (a.order_index || 0) - (b.order_index || 0))
+                    }));
+                    setCurriculum(mappedCurriculum);
+                }
+            } catch (err) {
+                console.error("Error fetching course for edit:", err);
+                toast.error("Failed to load course data.");
+            } finally {
+                setIsFetching(false);
+            }
+        };
+
+        fetchCourseData();
+    }, [id]);
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target;
@@ -335,11 +436,76 @@ export default function CourseBuilder() {
         return <video src={url} className={className} controls />;
     };
 
+    const applyFormat = (char) => {
+        const textarea = document.activeElement;
+        if (textarea && textarea.tagName === 'TEXTAREA') {
+            const start = textarea.selectionStart;
+            const end = textarea.selectionEnd;
+            const text = textarea.value;
+            const selected = text.substring(start, end);
+            const before = text.substring(0, start);
+            const after = text.substring(end);
+            
+            const newValue = before + char + selected + char + after;
+            updateModalData('content', newValue);
+            
+            // Set focus back and selection
+            setTimeout(() => {
+                textarea.focus();
+                textarea.setSelectionRange(start + char.length, end + char.length);
+            }, 0);
+        }
+    };
+
     const handleStepChange = (stepId) => {
+        const targetIdx = steps.findIndex(s => s.id === stepId);
+        const currentIdx = steps.findIndex(s => s.id === currentStep);
+        
+        if (targetIdx > currentIdx) {
+            // Validate current step before going forward
+            if (currentStep === 'basics') {
+                if (!formData.title.trim() || !formData.category) {
+                    toast.warning('Please complete all required fields in Basics before proceeding.');
+                    return;
+                }
+            } else if (currentStep === 'curriculum') {
+                if (curriculum.length === 0 || curriculum.some(t => !t.title.trim())) {
+                    toast.warning('Please complete your curriculum before proceeding.');
+                    return;
+                }
+            }
+            
+            // Also prevent skipping from step 1 to 3
+            if (targetIdx - currentIdx > 1) {
+                 toast.warning('Please complete the steps sequentially.');
+                 return;
+            }
+        }
         setCurrentStep(stepId);
     };
 
     const handleNext = () => {
+        if (currentStep === 'basics') {
+            if (!formData.title.trim()) {
+                toast.warning('Please enter a course title to continue.');
+                return;
+            }
+            if (!formData.category) {
+                toast.warning('Please select a category.');
+                return;
+            }
+        } else if (currentStep === 'curriculum') {
+            if (curriculum.length === 0) {
+                toast.warning('Please add at least one topic to the curriculum.');
+                return;
+            }
+            const hasEmptyTopic = curriculum.some(t => !t.title.trim());
+            if (hasEmptyTopic) {
+                toast.warning('All topics must have a title.');
+                return;
+            }
+        }
+        
         const currentIndex = steps.findIndex(s => s.id === currentStep);
         if (currentIndex < steps.length - 1) {
             setCurrentStep(steps[currentIndex + 1].id);
@@ -475,22 +641,30 @@ export default function CourseBuilder() {
 
     const handlePublish = async (saveStatus = 'Draft') => {
         if (!formData.title.trim()) {
-            toast.warning('Please enter a course title.');
+            toast.warning('Please enter a course title before publishing.');
             setCurrentStep('basics');
             return;
         }
 
-        // If it's already published, keep it published on a regular save
+        // Instructors submit for review → Pending
+        // Admins can publish directly → Published
         let actualStatus;
-        if (id && formData.status === 'Published' && saveStatus === 'Draft') {
-            actualStatus = 'Published';
+        const isAdmin = user?.role === 'admin';
+
+        if (saveStatus === 'Published') {
+            // Admins publish directly; instructors submit for admin review
+            actualStatus = isAdmin ? 'Published' : 'Pending';
         } else {
-            actualStatus = saveStatus === 'Published' ? 'Pending' : 'Draft';
+            // Keep already-published courses published on a regular save
+            if (formData.status === 'Published') {
+                actualStatus = 'Published';
+            } else {
+                actualStatus = 'Draft';
+            }
         }
 
         setLoading(true);
         try {
-            // Map curriculum to the format the backend expects
             const mappedCurriculum = curriculum.map(topic => ({
                 title: topic.title,
                 items: topic.items.map(item => {
@@ -518,8 +692,15 @@ export default function CourseBuilder() {
                                         : []
                             }))
                         };
+                    } else if (item.type === 'assignment') {
+                        return {
+                            type: 'assignment',
+                            title: item.title,
+                            content: item.content || '',
+                            totalPoints: parseInt(item.totalPoints) || 10,
+                            passPoints: parseInt(item.passPoints) || 5
+                        };
                     } else {
-                        // assignment → stored as doc type
                         return {
                             type: 'doc',
                             title: item.title,
@@ -536,18 +717,30 @@ export default function CourseBuilder() {
                 description: formData.description,
                 status: actualStatus,
                 image_url: formData.thumbnail || '',
-                curriculum: mappedCurriculum
+                curriculum: mappedCurriculum,
+                // Add extra fields from Additional step
+                level: formData.difficulty,
+                requirements: formData.requirements,
+                target_audience: formData.targetAudience,
+                what_will_i_learn: formData.whatWillILearn,
+                certificate_template: formData.certificateTemplate
             };
 
-            // Send to actual backend
-            await api.post('/courses', payload);
+            if (id) {
+                await api.put(`/courses/${id}`, payload);
+            } else {
+                await api.post('/courses', payload);
+            }
 
             if (actualStatus === 'Pending') {
-                toast.success('Course submitted for admin approval! You can track its status on your dashboard.');
+                toast.success('✅ Course submitted for admin review! It will be visible to students once approved.');
+            } else if (actualStatus === 'Published') {
+                toast.success('🚀 Course published successfully! Students can now enroll.');
             } else {
-                toast.success('Course saved as draft successfully!');
+                toast.success('💾 Course saved as draft.');
             }
-            navigate('/instructor'); // Adjusted to go back to instructor dashboard directly
+
+            navigate('/instructor');
         } catch (err) {
             console.error('Course save error:', err);
             const msg = err.response?.data?.details || err.response?.data?.message || 'Failed to save course. Please try again.';
@@ -563,7 +756,7 @@ export default function CourseBuilder() {
             <div className="cb-main-col">
                 {/* Title */}
                 <div className="cb-field">
-                    <label className="cb-label">Title <Sparkles size={14} className="cb-ai-icon" /></label>
+                    <label className="cb-label">Title</label>
                     <input
                         type="text"
                         name="title"
@@ -577,8 +770,7 @@ export default function CourseBuilder() {
                 {/* Description */}
                 <div className="cb-field">
                     <div className="cb-label-row">
-                        <label className="cb-label">Description <Sparkles size={14} className="cb-ai-icon" /></label>
-                        <span className="cb-edit-with">Edit with <Sparkles size={12} /></span>
+                        <label className="cb-label">Description</label>
                     </div>
                     <div className="cb-editor">
                         <div className="cb-editor-toolbar">
@@ -670,8 +862,30 @@ export default function CourseBuilder() {
                                 </>
                             )}
                             {activeOptionsTab === 'ContentDrip' && (
-                                <div className="cb-empty-tab">
-                                    <p>Content drip settings allow you to schedule when content becomes available to students.</p>
+                                <div className="cb-drip-settings">
+                                    <div className="cb-toggle-row">
+                                        <label className="cb-label-sm">Enable Content Drip</label>
+                                        <button
+                                            className={`cb-toggle ${formData.contentDrip ? 'on' : ''}`}
+                                            onClick={() => setFormData(prev => ({ ...prev, contentDrip: !prev.contentDrip }))}
+                                        >
+                                            <span className="cb-toggle-thumb"></span>
+                                        </button>
+                                    </div>
+                                    {formData.contentDrip && (
+                                        <div className="cb-field">
+                                            <label className="cb-label-sm">Drip Interval (Days)</label>
+                                            <input
+                                                type="number"
+                                                name="dripInterval"
+                                                className="cb-input-sm"
+                                                placeholder="Days between lessons"
+                                                value={formData.dripInterval || 1}
+                                                onChange={handleChange}
+                                            />
+                                            <p className="text-[11px] text-muted mt-2">Lessons will become available sequentially after this many days.</p>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>
@@ -714,7 +928,7 @@ export default function CourseBuilder() {
 
                 {/* Featured Image */}
                 <div className="cb-sidebar-card">
-                    <label className="cb-label-sm">Featured Image <Sparkles size={12} className="cb-ai-icon" /></label>
+                    <label className="cb-label-sm">Featured Image</label>
                     <div className="cb-upload-box" onClick={() => document.getElementById('thumb-input').click()}>
                         {formData.thumbnail || formData.thumbnailPreview ? (
                             <img src={formData.thumbnailPreview || formData.thumbnail} alt="Thumbnail" className="cb-upload-preview" />
@@ -1045,7 +1259,7 @@ export default function CourseBuilder() {
                                 {formData.certificateTemplate === template.id && template.id !== 'none' && (
                                     <div className="cb-cert-actions">
                                         <button className="cb-cert-action-btn" onClick={(e) => { e.stopPropagation(); toast.info(`Previewing: ${template.name}`); }}>Preview</button>
-                                        <button className="cb-cert-action-btn primary" onClick={(e) => e.stopPropagation()}>Select</button>
+                                        <button className="cb-cert-action-btn primary" onClick={(e) => { e.stopPropagation(); setFormData({ ...formData, certificateTemplate: template.id }); toast.success(`${template.name} Selected`); }}>Select</button>
                                     </div>
                                 )}
                             </div>
@@ -1121,7 +1335,7 @@ export default function CourseBuilder() {
                             <label className="cb-label-sm">Content</label>
                             <div className="cb-editor compact">
                                 <div className="cb-editor-toolbar">
-                                    <button className="cb-toolbar-btn add-media">🖼 Add media</button>
+                                    <button className="cb-toolbar-btn add-media" onClick={() => document.getElementById('lesson-image-input').click()}>🖼 Add media</button>
                                     <div style={{ flex: 1 }}></div>
                                     <button className="cb-toolbar-btn">Visual</button>
                                     <button className="cb-toolbar-btn">Code</button>
@@ -1129,8 +1343,8 @@ export default function CourseBuilder() {
                                 <div className="cb-editor-toolbar">
                                     <select className="cb-toolbar-select"><option>Paragraph</option></select>
                                     <div className="cb-toolbar-divider"></div>
-                                    <button className="cb-toolbar-btn"><strong>B</strong></button>
-                                    <button className="cb-toolbar-btn"><em>I</em></button>
+                                    <button className="cb-toolbar-btn" onClick={() => applyFormat('**')}><strong>B</strong></button>
+                                    <button className="cb-toolbar-btn" onClick={() => applyFormat('_')}><em>I</em></button>
                                     <button className="cb-toolbar-btn" style={{ textDecoration: 'underline' }}>U</button>
                                     <div className="cb-toolbar-divider"></div>
                                     <button className="cb-toolbar-btn">☰</button>
@@ -1285,7 +1499,7 @@ export default function CourseBuilder() {
                             <label className="cb-label-sm">Content</label>
                             <div className="cb-editor compact">
                                 <div className="cb-editor-toolbar">
-                                    <button className="cb-toolbar-btn add-media">🖼 Add media</button>
+                                    <button className="cb-toolbar-btn add-media" onClick={() => document.getElementById('assignment-attachment-input').click()}>🖼 Add media</button>
                                     <div style={{ flex: 1 }}></div>
                                     <button className="cb-toolbar-btn">Visual</button>
                                     <button className="cb-toolbar-btn">Code</button>
@@ -1293,8 +1507,8 @@ export default function CourseBuilder() {
                                 <div className="cb-editor-toolbar">
                                     <select className="cb-toolbar-select"><option>Paragraph</option></select>
                                     <div className="cb-toolbar-divider"></div>
-                                    <button className="cb-toolbar-btn"><strong>B</strong></button>
-                                    <button className="cb-toolbar-btn"><em>I</em></button>
+                                    <button className="cb-toolbar-btn" onClick={() => applyFormat('**')}><strong>B</strong></button>
+                                    <button className="cb-toolbar-btn" onClick={() => applyFormat('_')}><em>I</em></button>
                                     <button className="cb-toolbar-btn" style={{ textDecoration: 'underline' }}>U</button>
                                     <div className="cb-toolbar-divider"></div>
                                     <button className="cb-toolbar-btn">☰</button>
@@ -1851,7 +2065,16 @@ export default function CourseBuilder() {
                             <div className="quiz-questions-section">
                                 <div className="quiz-questions-header">
                                     <span>Questions</span>
-                                    <div style={{ position: 'relative' }}>
+                                    <div style={{ position: 'relative', display: 'flex', gap: '8px' }}>
+                                        <button 
+                                            className="cb-btn-add-q" 
+                                            onClick={() => setShowParser(true)}
+                                            title="Bulk Import Questions"
+                                            style={{ background: '#EEF2FF', color: '#4361EE', width: 'auto', padding: '0 10px', gap: '6px' }}
+                                        >
+                                            <Zap size={14} />
+                                            <span style={{ fontSize: '11px', fontWeight: 700 }}>Bulk Import</span>
+                                        </button>
                                         <button className="cb-btn-add-q" onClick={() => setQuestionTypeDropdown(!questionTypeDropdown)}>
                                             <Plus size={14} />
                                         </button>
@@ -1864,6 +2087,11 @@ export default function CourseBuilder() {
                                                         <span>{qt.label}</span>
                                                     </button>
                                                 ))}
+                                                <div className="cb-dropdown-divider" style={{ height: '1px', background: '#E2E8F0', margin: '4px 0' }}></div>
+                                                <button className="cb-dropdown-item" onClick={() => { setShowParser(true); setQuestionTypeDropdown(false); }} style={{ color: '#4361EE' }}>
+                                                    <span className="qt-icon"><Zap size={16} fill="#4361EE" /></span>
+                                                    <span style={{ fontWeight: 600 }}>Bulk Import Questions</span>
+                                                </button>
                                             </div>
                                         )}
                                     </div>
@@ -1904,6 +2132,35 @@ export default function CourseBuilder() {
                             </div>
                         )}
                     </div>
+                    {showParser && (
+                        <QuizParser 
+                            onClose={() => setShowParser(false)}
+                            onQuestionsParsed={(parsed) => {
+                                const newQuestions = parsed.map(q => {
+                                    const opts = Array.isArray(q.options) ? q.options : [];
+                                    const isMC = opts.length > 0;
+                                    return {
+                                        id: Date.now() + Math.random(),
+                                        type: isMC ? 'mc' : 'short',
+                                        label: isMC ? 'Multiple Choice' : 'Short Answer',
+                                        text: q.question_text || "Untitled Question",
+                                        points: 1,
+                                        answers: opts.map((opt, oidx) => {
+                                            const letter = String.fromCharCode(97 + oidx);
+                                            return {
+                                                id: oidx,
+                                                text: opt,
+                                                correct: String(q.correct_answer).toLowerCase() === letter || String(q.correct_answer).toLowerCase() === String(opt).toLowerCase()
+                                            };
+                                        })
+                                    };
+                                });
+                                updateModalData('questions', [...(questions || []), ...newQuestions]);
+                                setShowParser(false);
+                                toast.success(`Imported ${newQuestions.length} questions successfully!`);
+                            }}
+                        />
+                    )}
                 </div>
             </div>
         );
@@ -1931,6 +2188,15 @@ export default function CourseBuilder() {
     };
 
     const currentStepIdx = steps.findIndex(s => s.id === currentStep);
+
+    if (isFetching) {
+        return (
+            <div className="cb-loading-overlay">
+                <div className="cb-loader"></div>
+                <p>Loading your curriculum...</p>
+            </div>
+        );
+    }
 
     return (
         <div className="cb-layout">
@@ -1963,10 +2229,8 @@ export default function CourseBuilder() {
                 </div>
 
                 <div className="cb-topnav-right">
-                    <button className="cb-btn-ai">
-                        <Sparkles size={16} /> Generate with AI
-                    </button>
-                    <button className="cb-btn-preview">
+
+                    <button className="cb-btn-preview" onClick={() => id ? navigate(`/course/${id}`) : toast.info('Please save your course as a draft first to preview.')}>
                         Preview <Eye size={16} />
                     </button>
                     <button className="cb-btn-draft" onClick={() => handlePublish('Draft')} disabled={loading}>

@@ -1,7 +1,7 @@
 /* ===== Dashboard Pages (Student, Instructor, Admin) ===== */
 
 .dashboard-page {
-    padding: 2rem 1rem;
+    min-height: 100vh;
 }
 
 .dashboard-header {
@@ -18,14 +18,14 @@
 /* Stats Grid */
 .stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 1.25rem;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2.5rem;
     margin-bottom: 2rem;
 }
 
 .stat-card {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     padding: 1.5rem;
     gap: 1.25rem;
     background: linear-gradient(145deg, #ffffff, #fcfcfc);
@@ -612,4 +612,84 @@
     .ic-grid {
         grid-template-columns: 1fr;
     }
+}
+/* Mastery Achievements Section */
+.achievements-section {
+    animation: fadeIn 0.8s ease-out;
+}
+
+.cert-card {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.cert-card:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.cert-card .btn-secondary {
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse-glow {
+    0% { box-shadow: 0 0 0 0 rgba(108, 76, 241, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(108, 76, 241, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(108, 76, 241, 0); }
+}
+
+.animate-pulse-glow {
+    animation: pulse-glow 2s infinite;
+}
+.all-programs-btn {
+    background: white;
+    border: 1.5px solid #F1F5F9;
+    color: var(--primary);
+    padding: 0.6rem 1.25rem;
+    border-radius: 12px;
+    font-size: 0.85rem;
+    box-shadow: var(--shadow-soft);
+    gap: 0.6rem;
+}
+
+.all-programs-btn:hover {
+    background: #F8FAFC;
+    border-color: var(--primary);
+    transform: translateX(3px) translateY(-2px);
+    box-shadow: var(--shadow-medium);
+}
+
+.cert-btn {
+    background: rgba(0, 194, 168, 0.05);
+    border: 1.5px solid rgba(0, 194, 168, 0.15);
+    color: var(--accent);
+    padding: 0.5rem 1rem;
+    border-radius: 10px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin-top: 0.75rem;
+    width: fit-content;
+    gap: 0.5rem;
+}
+
+.cert-btn:hover {
+    background: var(--accent);
+    color: white !important;
+    border-color: var(--accent);
+    box-shadow: 0 8px 20px var(--accent-glow);
+    transform: translateY(-2px) scale(1.02);
+}
+
+.cert-btn:active {
+    transform: translateY(0) scale(1);
 }

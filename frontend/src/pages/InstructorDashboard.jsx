@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { DollarSign, BookOpen, Users, TrendingUp, Clock, CheckCircle, AlertCircle, Trash2 } from 'lucide-react';
+import { DollarSign, BookOpen, Users, TrendingUp, Clock, CheckCircle, AlertCircle, Trash2, Plus, Sparkles, BarChart3, Presentation, Edit3, Eye } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import api from '../api';
 import { AuthContext } from '../context/AuthContext';
@@ -32,172 +32,193 @@ export default function InstructorDashboard() {
         if (token && user) fetchInstructorCourses();
     }, [token, user]);
 
-    const activeCoursesCount = courses.filter(c => c.status === 'Published').length;
-    const pendingCount = courses.filter(c => c.status === 'Pending').length;
-    const draftCount = courses.filter(c => c.status === 'Draft').length;
+    const activeCoursesCount = courses.filter(c => c.status?.toLowerCase() === 'published').length;
+    const pendingCount = courses.filter(c => c.status?.toLowerCase() === 'pending').length;
+    const draftCount = courses.filter(c => c.status?.toLowerCase() === 'draft').length;
     const totalStudents = courses.reduce((sum, c) => sum + (c.students_enrolled || 0), 0);
 
     const handleDelete = async (courseId, courseTitle) => {
         const confirmed = await confirm({
-            title: 'Delete Course',
-            message: `Are you sure you want to delete "${courseTitle}"? This cannot be undone. All sections, lessons, quizzes, and enrollments will be permanently removed.`,
-            confirmText: 'Delete',
+            title: 'Archive Program',
+            message: `Are you sure you want to archive "${courseTitle}"? This will permanently remove all associated curriculum and insights.`,
+            confirmText: 'Archive Forever',
             type: 'danger'
         });
         if (!confirmed) return;
         try {
             await api.delete(`/courses/${courseId}`);
             setCourses(prev => prev.filter(c => c.id !== courseId));
-            toast.success(`"${courseTitle}" has been deleted.`);
+            toast.success(`"${courseTitle}" has been archived.`);
         } catch (err) {
-            toast.error('Failed to delete course.');
+            toast.error('Failed to archive program.');
         }
     };
 
     const getStatusBadge = (status) => {
-        switch (status) {
-            case 'Published':
-                return <span className="badge badge-purple"><CheckCircle size={12} /> Published</span>;
-            case 'Pending':
-                return <span className="badge badge-amber"><Clock size={12} /> Pending Approval</span>;
-            case 'Draft':
+        const s = status?.toLowerCase();
+        switch (s) {
+            case 'published':
+                return <span className="badge-pill bg-primary/10 text-primary border-none text-[10px]"><CheckCircle size={12} /> Active</span>;
+            case 'pending':
+                return <span className="badge-pill bg-accent/10 text-accent border-none text-[10px]"><Clock size={12} /> Under Review</span>;
+            case 'draft':
             default:
-                return <span className="badge badge-gray"><AlertCircle size={12} /> Draft</span>;
+                return <span className="badge-pill bg-slate-100 text-muted border-none text-[10px]"><AlertCircle size={12} /> Preparation</span>;
         }
     };
 
     return (
-        <div className="dashboard-page container animate-fade-up">
-            <header className="dashboard-header flex justify-between items-center mb-6">
+        <div className="dashboard-page container py-10 animate-fade-up">
+            <header className="dashboard-header flex flex-col md:flex-row md:items-center justify-between gap-6 mb-12">
                 <div>
-                    <h1 className="dashboard-title">Instructor Dashboard</h1>
-                    <p className="text-muted">Track your courses, students, and platform revenue.</p>
+                    <div className="flex items-center gap-2 text-primary font-bold mb-2">
+                        <Presentation size={20} />
+                        <span>Instructor Control Center</span>
+                    </div>
+                    <h1 className="dashboard-title text-4xl font-extrabold mb-2">Welcome, <span className="text-primary">{user?.full_name?.split(' ')[0] || 'Mentor'}</span>!</h1>
+                    <p className="text-muted font-medium">Manage your transformation programs and analyze learner impact.</p>
                 </div>
                 <button
-                    className="btn btn-primary"
+                    className="btn btn-primary px-8 py-4 rounded-2xl shadow-lg flex items-center gap-2 font-bold"
                     onClick={() => navigate('/build')}
                 >
-                    + Create New Course
+                    <Plus size={20} /> Design New Program
                 </button>
             </header>
 
-            <div className="stats-grid mb-6">
-                <div className="stat-card card">
-                    <DollarSign className="stat-icon text-accent" size={32} />
+            <div className="stats-grid mb-12">
+                <div className="stat-card glass-panel p-8 rounded-[2.5rem] border-none shadow-sm hover:shadow-md transition-all">
+                    <div className="w-14 h-14 rounded-2xl bg-accent/10 text-accent flex items-center justify-center mb-6">
+                        <DollarSign size={28} />
+                    </div>
                     <div className="stat-info">
-                        <span className="stat-value count-up text-accent">$0</span>
-                        <span className="stat-label">Total Revenue</span>
+                        <span className="stat-value text-4xl font-black block mb-1">$0.00</span>
+                        <span className="stat-label text-sm font-bold uppercase tracking-wider text-muted">Impact Revenue</span>
                     </div>
                 </div>
-                <div className="stat-card card">
-                    <BookOpen className="stat-icon text-primary" size={32} />
+                <div className="stat-card glass-panel p-8 rounded-[2.5rem] border-none shadow-sm hover:shadow-md transition-all">
+                    <div className="w-14 h-14 rounded-2xl bg-primary/10 text-primary flex items-center justify-center mb-6">
+                        <BookOpen size={28} />
+                    </div>
                     <div className="stat-info">
-                        <span className="stat-value count-up">{activeCoursesCount}</span>
-                        <span className="stat-label">Active Courses</span>
+                        <span className="stat-value text-4xl font-black block mb-1">{activeCoursesCount}</span>
+                        <span className="stat-label text-sm font-bold uppercase tracking-wider text-muted">Active Programs</span>
                     </div>
                 </div>
-                <div className="stat-card card">
-                    <Users className="stat-icon text-secondary" size={32} />
+                <div className="stat-card glass-panel p-8 rounded-[2.5rem] border-none shadow-sm hover:shadow-md transition-all cursor-pointer" onClick={() => navigate('/instructor/students')}>
+                    <div className="w-14 h-14 rounded-2xl bg-secondary/10 text-secondary flex items-center justify-center mb-6">
+                        <Users size={28} />
+                    </div>
                     <div className="stat-info">
-                        <span className="stat-value count-up">{totalStudents}</span>
-                        <span className="stat-label">Total Students</span>
+                        <span className="stat-value text-4xl font-black block mb-1">{totalStudents}</span>
+                        <span className="stat-label text-sm font-bold uppercase tracking-wider text-muted">Active Learners</span>
                     </div>
                 </div>
-                <div className="stat-card card">
-                    <Clock className="stat-icon" size={32} style={{ color: '#F59E0B' }} />
+                <div className="stat-card glass-panel p-8 rounded-[2.5rem] border-none shadow-sm hover:shadow-md transition-all">
+                    <div className="w-14 h-14 rounded-2xl bg-slate-100 text-muted flex items-center justify-center mb-6">
+                        <BarChart3 size={28} />
+                    </div>
                     <div className="stat-info">
-                        <span className="stat-value count-up">{pendingCount}</span>
-                        <span className="stat-label">Pending Approval</span>
+                        <span className="stat-value text-4xl font-black block mb-1">4.9</span>
+                        <span className="stat-label text-sm font-bold uppercase tracking-wider text-muted">Avg. Transformation</span>
                     </div>
                 </div>
             </div>
 
             <section className="mt-8">
-                <h2 className="section-subtitle">Your Courses</h2>
+                <div className="flex items-center gap-3 mb-8">
+                    <div className="w-2 h-8 bg-primary rounded-full"></div>
+                    <h2 className="text-2xl font-bold">Your Transformation Portfolio</h2>
+                </div>
 
-                <div className="card padding-0 mt-4 overflow-hidden">
+                <div className="glass-panel p-2 rounded-[2.5rem] overflow-hidden border-none shadow-sm">
                     <table className="data-table w-full">
-                        <thead className="bg-light text-left text-muted text-sm border-bottom">
-                            <tr>
-                                <th className="p-4 w-full">Course Name</th>
-                                <th className="p-4">Enrollments</th>
-                                <th className="p-4">Rating</th>
-                                <th className="p-4">Status</th>
-                                <th className="p-4">Actions</th>
+                        <thead>
+                            <tr className="text-left text-xs font-black uppercase tracking-widest text-muted/60">
+                                <th className="p-6">Program Identity</th>
+                                <th className="p-6">Learners</th>
+                                <th className="p-6">Impact Score</th>
+                                <th className="p-6">Status</th>
+                                <th className="p-6 text-right">Management</th>
                             </tr>
                         </thead>
                         <tbody>
                             {loading ? (
                                 <tr>
-                                    <td colSpan="5" className="p-4 text-center text-muted">Loading your courses...</td>
+                                    <td colSpan="5" className="p-20 text-center text-muted font-bold">
+                                        <div className="animate-spin h-10 w-10 border-b-2 border-primary mx-auto mb-4"></div>
+                                        Syncing portfolio...
+                                    </td>
                                 </tr>
                             ) : courses.length === 0 ? (
                                 <tr>
-                                    <td colSpan="5" className="p-4 text-center text-muted">
-                                        You have not created any courses yet.
-                                        <br />
+                                    <td colSpan="5" className="p-20 text-center">
+                                        <Sparkles size={60} className="mb-4 mx-auto opacity-10" />
+                                        <h3 className="text-xl font-bold mb-2">No programs designed yet</h3>
+                                        <p className="text-muted mb-8 max-w-md mx-auto">Start sharing your expertise in leadership, communication, or emotional intelligence.</p>
                                         <button
-                                            className="btn btn-primary btn-sm"
-                                            style={{ marginTop: '12px' }}
+                                            className="btn btn-primary px-8 py-3 rounded-2xl font-bold"
                                             onClick={() => navigate('/build')}
                                         >
-                                            + Create Your First Course
+                                            Begin First Program
                                         </button>
                                     </td>
                                 </tr>
                             ) : (
                                 courses.map(course => (
-                                    <tr key={course.id} className="border-bottom hover-row">
-                                        <td className="p-4 font-bold">
-                                            {course.title}
-                                            {course.category && (
-                                                <span className="text-xs text-muted" style={{ display: 'block', fontWeight: 400, marginTop: 2 }}>{course.category}</span>
-                                            )}
+                                    <tr key={course.id} className="hover:bg-slate-50 transition-colors border-t border-slate-100 first:border-none">
+                                        <td className="p-6">
+                                            <div className="flex items-center gap-4">
+                                                <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
+                                                    {course.category?.substring(0, 2).toUpperCase() || 'SS'}
+                                                </div>
+                                                <div>
+                                                    <div className="font-bold text-dark">{course.title}</div>
+                                                    <div className="text-[10px] font-black uppercase tracking-tighter text-muted">{course.category || 'Soft Skill'}</div>
+                                                </div>
+                                            </div>
                                         </td>
-                                        <td className="p-4">{course.students_enrolled || 0}</td>
-                                        <td className="p-4">{course.rating > 0 ? `${course.rating} ★` : '-'}</td>
-                                        <td className="p-4">
+                                        <td className="p-6 font-bold">{course.students_enrolled || 0} Learners</td>
+                                        <td className="p-6">
+                                            <div className="flex items-center gap-1 font-bold">
+                                                <Sparkles size={14} className="text-accent" />
+                                                {course.rating > 0 ? course.rating : 'New'}
+                                            </div>
+                                        </td>
+                                        <td className="p-6">
                                             {getStatusBadge(course.status)}
                                         </td>
-                                        <td className="p-4 flex gap-2">
-                                            {course.status === 'Published' ? (
+                                        <td className="p-6">
+                                            <div className="flex items-center justify-end gap-3">
                                                 <button
-                                                    className="btn btn-secondary btn-sm"
-                                                    onClick={() => navigate(`/course/${course.id}`)}
+                                                    className="p-3 bg-slate-100 text-muted hover:bg-primary/10 hover:text-primary rounded-xl transition-all"
+                                                    onClick={() => navigate(course.status?.toLowerCase() === 'draft' ? `/build/${course.id}` : `/course/${course.id}`)}
+                                                    title={course.status?.toLowerCase() === 'draft' ? 'Edit Curriculum' : 'View Program'}
                                                 >
-                                                    View
+                                                    {course.status?.toLowerCase() === 'draft' ? <Edit3 size={18} /> : <Eye size={18} />}
                                                 </button>
-                                            ) : course.status === 'Pending' ? (
-                                                <div className="flex flex-col gap-1">
-                                                    <button
-                                                        className="btn btn-secondary btn-sm"
-                                                        onClick={() => navigate(`/course/${course.id}`)}
-                                                    >
-                                                        Preview
-                                                    </button>
-                                                    <span style={{ fontSize: '10px', color: '#F59E0B', fontStyle: 'italic' }}>⏳ Under Review</span>
-                                                </div>
-                                            ) : (
                                                 <button
-                                                    className="btn btn-secondary btn-sm"
-                                                    onClick={() => navigate(`/build/${course.id}`)}
+                                                    className="p-3 bg-slate-100 text-muted hover:bg-primary/10 hover:text-primary rounded-xl transition-all"
+                                                    onClick={() => navigate('/instructor/students')}
+                                                    title="Manage Students"
                                                 >
-                                                    Cont. Build
+                                                    <Users size={18} />
                                                 </button>
-                                            )}
-                                            <button
-                                                className="btn btn-primary btn-sm ml-2"
-                                                onClick={() => navigate(`/quiz-manager/${course.id}`)}
-                                            >
-                                                Quizzes
-                                            </button>
-                                            <button
-                                                className="btn-delete-course"
-                                                onClick={() => handleDelete(course.id, course.title)}
-                                                title="Delete Course"
-                                            >
-                                                <Trash2 size={15} />
-                                            </button>
+                                                <button
+                                                    className="p-3 bg-slate-100 text-muted hover:bg-accent/10 hover:text-accent rounded-xl transition-all"
+                                                    onClick={() => navigate(`/quiz-manager/${course.id}`)}
+                                                    title="Manage Assessments"
+                                                >
+                                                    <CheckCircle size={18} />
+                                                </button>
+                                                <button
+                                                    className="p-3 bg-slate-100 text-muted hover:bg-red-50 hover:text-red-500 rounded-xl transition-all"
+                                                    onClick={() => handleDelete(course.id, course.title)}
+                                                    title="Archive Program"
+                                                >
+                                                    <Trash2 size={18} />
+                                                </button>
+                                            </div>
                                         </td>
                                     </tr>
                                 ))

@@ -1,10 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Play, TrendingUp, Users, Award, Star, BookOpen, Clock, ShieldCheck } from 'lucide-react';
+import { Play, TrendingUp, Users, Award, Star, BookOpen, MessageCircle, Heart, Zap } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import api from '../api';
 import './Home.css';
-
-export default function Home() {
+import HeroScene from '../components/HeroScene';export default function Home() {
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(true);
     const navigate = useNavigate();
@@ -13,6 +13,7 @@ export default function Home() {
         const fetchCourses = async () => {
             try {
                 const res = await api.get('/courses');
+                // Filter or sort by rating if possible, otherwise just take first 4
                 setCourses(res.data.slice(0, 4));
             } catch (err) {
                 console.error("Error fetching courses", err);
@@ -23,64 +24,86 @@ export default function Home() {
         fetchCourses();
     }, []);
 
+    // Framer Motion variants
+    const containerVariants = {
+        hidden: { opacity: 0 },
+        visible: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.2,
+                delayChildren: 0.3
+            }
+        }
+    };
+
+    const itemVariants = {
+        hidden: { opacity: 0, y: 20 },
+        visible: {
+            opacity: 1,
+            y: 0,
+            transition: { duration: 0.8, ease: [0.25, 1, 0.5, 1] }
+        }
+    };
+
     return (
         <div className="home-page">
-            {/* Hero Section with 3D elements */}
+            {/* Cinematic Hero Section */}
             <section className="hero-section">
-                <div className="hexagon-bg"></div>
-                <div className="container hero-grid">
-                    <div className="hero-content animate-fade-up glass-panel">
-                        <div className="badge-pill mb-4"><TrendingUp size={16} /> #1 Premium Learning Platform</div>
-                        <h1 className="hero-title">Unlock Your Potential with <span className="text-primary">Hexoria Academy</span></h1>
-                        <p className="hero-subtitle">
-                            The premium platform to learn, grow, and build your future.
-                            Master the most sought-after skills with our industry-leading instructors and immersive 3D learning experiences.
-                        </p>
-                        <div className="hero-actions">
-                            <Link to="/courses" className="btn btn-primary pulse-btn">Start Learning Now</Link>
-                            <Link to="/courses" className="btn btn-secondary glass-btn flex items-center gap-2">
-                                <Play size={20} fill="currentColor" /> View Courses
-                            </Link>
-                        </div>
+                <div className="hero-glow-1"></div>
+                <div className="hero-glow-2"></div>
+                
+                {/* 3D Scene Container */}
+                <div className="scene-wrapper">
+                    <HeroScene />
+                </div>
 
-                        <div className="hero-stats mt-8">
-                            <div className="stat-item">
-                                <span className="stat-number">10K+</span>
-                                <span className="stat-text">Active Students</span>
-                            </div>
-                            <div className="stat-item">
-                                <span className="stat-number">500+</span>
-                                <span className="stat-text">Premium Courses</span>
-                            </div>
-                            <div className="stat-item">
-                                <span className="stat-number">4.9/5</span>
-                                <span className="stat-text">Average Rating</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* 3D Visual Floating Elements layout */}
-                    <div className="hero-visual-3d hide-mobile scale-90">
-                        <div className="scene-container">
-                            <div className="floating-card-3d card-front animate-float-slow delay-1">
-                                <div className="card-img" style={{ background: 'linear-gradient(135deg, #1E293B, #0F172A)' }}></div>
-                                <div className="card-3d-overlay">
-                                    <h4 className="font-bold">React Architecture</h4>
-                                    <div className="progress-bar-small mt-2"><div style={{ width: '75%' }}></div></div>
+                <div className="container relative z-10 my-auto">
+                    <div className="cinematic-grid">
+                        {/* LEFT: Content Card */}
+                        <motion.div 
+                            className="hero-content cinematic-content"
+                            variants={containerVariants}
+                            initial="hidden"
+                            animate="visible"
+                        >
+                            <motion.div variants={itemVariants} className="badge-pill mb-4 glow-badge">
+                                <Zap size={16} /> #1 Soft Skills Training Platform
+                            </motion.div>
+                            
+                            <motion.h1 variants={itemVariants} className="hero-title cinematic-title">
+                                Master the Art of <br/>
+                                <span className="text-gradient">Human Connection</span>
+                            </motion.h1>
+                            
+                            <motion.p variants={itemVariants} className="hero-subtitle cinematic-subtitle">
+                                Hexoria Academy is the premium platform for professionals to master leadership, communication, and emotional intelligence in a next-generation digital universe.
+                            </motion.p>
+                            
+                            <motion.div variants={itemVariants} className="hero-actions cinematic-actions">
+                                <Link to="/courses" className="btn btn-primary pulse-btn cinematic-btn">Start Your Transformation</Link>
+                                <Link to="/courses" className="btn btn-secondary glass-btn flex items-center gap-2 cinematic-glass-btn">
+                                    <Play size={20} fill="currentColor" /> View Programs
+                                </Link>
+                            </motion.div>
+                            
+                            <motion.div variants={itemVariants} className="hero-stats cinematic-stats">
+                                <div className="stat-item">
+                                    <span className="stat-number">25K+</span>
+                                    <span className="stat-text">Global Leaders</span>
                                 </div>
-                            </div>
+                                <div className="stat-item">
+                                    <span className="stat-number">120+</span>
+                                    <span className="stat-text">Workshops</span>
+                                </div>
+                                <div className="stat-item">
+                                    <span className="stat-number">4.9/5</span>
+                                    <span className="stat-text">Success Rate</span>
+                                </div>
+                            </motion.div>
+                        </motion.div>
 
-                            <div className="floating-card-3d card-middle animate-float-medium delay-2 glass-panel-strong">
-                                <ShieldCheck size={48} className="text-accent mb-2" />
-                                <h3 className="text-xl font-bold">AWS Certified</h3>
-                                <p className="text-sm text-gray mt-1">Hands-on Lab Active</p>
-                            </div>
-
-                            <div className="floating-card-3d card-back animate-float-fast delay-3">
-                                <div className="card-img" style={{ background: 'linear-gradient(135deg, #6C4CF1, #00C2A8)' }}></div>
-                                <div className="card-3d-play-btn"><Play size={24} fill="white" /></div>
-                            </div>
-                        </div>
+                        {/* RIGHT: Empty div to occupy grid space, 3D scene sits absolutely behind/over it */}
+                        <div className="hero-visual-placeholder hide-mobile"></div>
                     </div>
                 </div>
             </section>
@@ -89,59 +112,61 @@ export default function Home() {
             <section className="features-section bg-light py-12">
                 <div className="container">
                     <div className="text-center mb-10">
-                        <h2 className="section-title">Why choose Hexoria Academy?</h2>
-                        <p className="text-muted max-w-2xl mx-auto">Experience a learning ecosystem built for tangible career results.</p>
+                        <h2 className="section-title">Why Soft Skills Matter?</h2>
+                        <p className="text-muted max-w-2xl mx-auto">Technical skills get you the interview, but soft skills get you the job and the promotion. Experience a learning ecosystem built for tangible career results.</p>
                     </div>
 
                     <div className="feature-grid">
                         <div className="feature-card card hover-3d-tilt">
                             <div className="feature-icon-wrapper bg-primary-light text-primary"><Users size={28} /></div>
-                            <h3 className="font-bold text-lg mt-4 mb-2">Expert Instructors</h3>
-                            <p className="text-muted text-sm">Learn directly from Silicon Valley engineers and industry leaders.</p>
+                            <h3 className="font-bold text-lg mt-4 mb-2">Psychology-Backed</h3>
+                            <p className="text-muted text-sm">Learn frameworks rooted in behavioral psychology and modern leadership theory.</p>
                         </div>
                         <div className="feature-card card hover-3d-tilt">
                             <div className="feature-icon-wrapper bg-accent-light text-accent"><Award size={28} /></div>
-                            <h3 className="font-bold text-lg mt-4 mb-2">Verified Certificates</h3>
-                            <p className="text-muted text-sm">Earn blockchain-verified certificates upon course completion.</p>
+                            <h3 className="font-bold text-lg mt-4 mb-2">Global Certification</h3>
+                            <p className="text-muted text-sm">Earn industry-recognized certificates that validate your interpersonal expertise.</p>
                         </div>
                         <div className="feature-card card hover-3d-tilt">
                             <div className="feature-icon-wrapper bg-secondary-light text-secondary"><BookOpen size={28} /></div>
-                            <h3 className="font-bold text-lg mt-4 mb-2">Lifetime Access</h3>
-                            <p className="text-muted text-sm">Buy a course once and own its continuously updated materials forever.</p>
+                            <h3 className="font-bold text-lg mt-4 mb-2">Immersive Learning</h3>
+                            <p className="text-muted text-sm">Interactive scenarios and role-playing exercises for real-world application.</p>
                         </div>
                     </div>
                 </div>
             </section>
 
-            {/* Detailed Featured Courses */}
+            {/* Featured Courses */}
             <section className="featured-section container py-12">
                 <div className="flex justify-between items-end mb-8">
                     <div>
-                        <h2 className="section-title mb-1">Top Rated Programs</h2>
-                        <p className="text-muted">Explore our most popular deeply-detailed courses.</p>
+                        <h2 className="section-title mb-1">Top Transformation Programs</h2>
+                        <p className="text-muted">Master the skills that top 1% of performers use daily.</p>
                     </div>
-                    <Link to="/courses" className="btn btn-secondary btn-sm text-primary font-bold">See all courses &rarr;</Link>
+                    <Link to="/courses" className="btn btn-secondary btn-sm text-primary font-bold">Explore All &rarr;</Link>
                 </div>
 
                 <div className="course-grid">
                     {loading ? (
-                        <p className="text-muted p-4">Loading top programs...</p>
+                        <div className="col-span-full flex justify-center p-12">
+                            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+                        </div>
                     ) : courses.length === 0 ? (
-                        <p className="text-muted p-4 col-span-full">No top rated programs available at the moment.</p>
+                        <p className="text-muted p-4 col-span-full text-center">No transformation programs available at the moment.</p>
                     ) : (
                         courses.map((course, idx) => (
-                            <div className="course-card card hover-3d animate-slide-up" key={course.id} style={{ animationDelay: `${idx * 100}ms` }} onClick={() => navigate(`/course/${course.id}`)}>
-                                <div className="course-card-img-box relative">
-                                    <div className="course-card-img" style={course.image_url ? { backgroundImage: `url(${course.image_url})`, backgroundSize: 'cover', backgroundPosition: 'center' } : {}}></div>
-                                    <div className="course-badge">{course.category}</div>
+                            <div className="course-card card animate-fade-up" key={course.id} style={{ animationDelay: `${idx * 100}ms` }} onClick={() => navigate(`/course/${course.id}`)}>
+                                <div className="course-card-img-box relative overflow-hidden">
+                                    <div className="course-card-img transition-transform duration-500 hover:scale-110" style={course.image_url ? { backgroundImage: `url(${course.image_url})`, backgroundSize: 'cover', backgroundPosition: 'center', height: '200px' } : { height: '200px', backgroundColor: '#F1F5F9' }}></div>
+                                    <div className="course-badge absolute top-3 right-3 glass-panel px-3 py-1 rounded-full text-xs font-bold">{course.category || 'Soft Skill'}</div>
                                 </div>
-                                <div className="course-card-body">
-                                    <h3 className="course-card-title">{course.title}</h3>
-                                    <p className="course-card-instructor text-muted text-sm">{course.instructor || 'Hexoria Instructor'}</p>
-                                    <div className="course-card-footer mt-4 flex justify-between items-center">
-                                        <span className="course-card-price font-bold text-primary text-lg">${course.price}</span>
+                                <div className="course-card-body p-6">
+                                    <h3 className="course-card-title text-xl mb-2 line-clamp-1">{course.title}</h3>
+                                    <p className="course-card-instructor text-muted text-sm mb-4">{course.instructor || 'Hexoria Expert'}</p>
+                                    <div className="course-card-footer flex justify-between items-center border-t pt-4">
+                                        <span className="course-card-price font-bold text-primary text-xl">${course.price}</span>
                                         <div className="course-card-rating flex items-center gap-1 text-accent font-bold">
-                                            <Star size={14} fill="currentColor" /> {course.rating || '4.8'}
+                                            <Star size={14} fill="currentColor" /> {course.rating || '4.9'}
                                         </div>
                                     </div>
                                 </div>

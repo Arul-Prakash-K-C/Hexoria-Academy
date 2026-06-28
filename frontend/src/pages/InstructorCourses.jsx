@@ -62,20 +62,21 @@ export default function InstructorCourses() {
         const matchesSearch = !searchTerm ||
             c.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
             c.category?.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesStatus = statusFilter === 'All' || c.status === statusFilter;
+        const matchesStatus = statusFilter === 'All' || c.status?.toLowerCase() === statusFilter.toLowerCase();
         return matchesSearch && matchesStatus;
     });
 
-    const draftCount = courses.filter(c => c.status === 'Draft').length;
-    const pendingCount = courses.filter(c => c.status === 'Pending').length;
-    const publishedCount = courses.filter(c => c.status === 'Published').length;
+    const draftCount = courses.filter(c => c.status?.toLowerCase() === 'draft').length;
+    const pendingCount = courses.filter(c => c.status?.toLowerCase() === 'pending').length;
+    const publishedCount = courses.filter(c => c.status?.toLowerCase() === 'published').length;
     const totalStudents = courses.reduce((sum, c) => sum + (c.students_enrolled || 0), 0);
 
     const getStatusBadge = (status) => {
-        switch (status) {
-            case 'Published':
+        const s = status?.toLowerCase();
+        switch (s) {
+            case 'published':
                 return <span className="ic-badge published"><CheckCircle size={12} /> Published</span>;
-            case 'Pending':
+            case 'pending':
                 return <span className="ic-badge pending"><Clock size={12} /> Pending</span>;
             default:
                 return <span className="ic-badge draft"><AlertCircle size={12} /> Draft</span>;
@@ -117,7 +118,7 @@ export default function InstructorCourses() {
                     <span className="ic-stat-val">{draftCount}</span>
                     <span className="ic-stat-lbl">Drafts</span>
                 </div>
-                <div className="ic-stat-pill">
+                <div className="ic-stat-pill" onClick={() => navigate('/instructor/students')} style={{ cursor: 'pointer' }}>
                     <Users size={16} style={{color: 'var(--primary)'}} />
                     <span className="ic-stat-val">{totalStudents}</span>
                     <span className="ic-stat-lbl">Students</span>

@@ -21,6 +21,7 @@ import Certificates from './pages/Certificates';
 import CertificateView from './pages/CertificateView';
 import QuizManager from './pages/QuizManager';
 import InstructorCourses from './pages/InstructorCourses';
+import InstructorStudentManagement from './pages/InstructorStudentManagement';
 import { ToastProvider } from './context/ToastContext';
 import { ConfirmProvider } from './context/ConfirmContext';
 
@@ -68,7 +69,7 @@ function AppContent() {
           <Route path="/build/:id" element={<CourseBuilder />} />
           <Route path="/quiz-manager/:courseId" element={<QuizManager />} />
           <Route path="/instructor/courses" element={<InstructorCourses />} />
-          <Route path="/instructor/students" element={<PlaceholderPage title="Instructor: Students" />} />
+          <Route path="/instructor/students" element={<InstructorStudentManagement />} />
           <Route path="/instructor/earnings" element={<PlaceholderPage title="Instructor: Earnings" />} />
 
           {/* Admin Routes */}

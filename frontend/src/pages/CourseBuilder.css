@@ -901,27 +901,38 @@
 .cb-price-input {
     display: flex;
     align-items: center;
-    border: 1px solid var(--cb-border);
-    border-radius: var(--cb-radius);
+    border: 1.5px solid var(--cb-border);
+    border-radius: 12px;
     overflow: hidden;
     background: var(--cb-white);
+    transition: all 0.2s;
+    margin-top: 4px;
+}
+
+.cb-price-input:focus-within {
+    border-color: var(--cb-primary);
+    box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.1);
 }
 
 .cb-currency {
-    padding: 8px 10px;
-    background: #F1F5F9;
-    color: var(--cb-text-secondary);
-    font-size: 14px;
-    font-weight: 600;
+    padding: 10px 14px;
+    background: #F8FAFC;
+    color: var(--cb-primary);
+    font-size: 15px;
+    font-weight: 700;
     border-right: 1px solid var(--cb-border);
+    display: flex;
+    align-items: center;
 }
 
 .cb-price-input input {
     flex: 1;
     border: none;
-    padding: 8px 10px;
-    font-size: 14px;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 600;
     min-width: 0;
+    color: var(--cb-text);
 }
 
 .cb-price-input input:focus {
@@ -2387,4 +2398,43 @@
     .cb-cert-grid {
         grid-template-columns: 1fr;
     }
+}
+
+/* ======================== LOADING OVERLAY ======================== */
+.cb-loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    backdrop-filter: blur(4px);
+}
+
+.cb-loader {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--cb-primary-light);
+    border-bottom-color: var(--cb-primary);
+    border-radius: 50%;
+    display: inline-block;
+    box-sizing: border-box;
+    animation: rotation 1s linear infinite;
+    margin-bottom: 16px;
+}
+
+.cb-loading-overlay p {
+    font-weight: 600;
+    color: var(--cb-text);
+    font-size: 16px;
+}
+
+@keyframes rotation {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
 }

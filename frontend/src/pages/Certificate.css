@@ -15,20 +15,21 @@
 }
 
 .certificate-wrapper {
-    width: 1000px;
-    height: 700px;
+    width: 1020px;
+    height: 720px;
     background: white;
-    padding: 20px;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+    padding: 15px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.12);
     position: relative;
     overflow: hidden;
+    border-radius: 4px;
 }
 
 .certificate-border {
     width: 100%;
     height: 100%;
-    border: 15px solid #6c4cf1;
-    padding: 10px;
+    border: 12px solid #6c4cf1;
+    padding: 8px;
     position: relative;
 }
 
@@ -36,74 +37,140 @@
     content: '';
     position: absolute;
     top: 0; left: 0; right: 0; bottom: 0;
-    border: 2px solid #e2e8f0;
+    border: 1.5px solid rgba(108, 76, 241, 0.15);
 }
 
 .certificate-content {
     width: 100%;
     height: 100%;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #f1f5f9;
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 40px;
-    background-image: radial-gradient(circle at center, #ffffff 40%, rgba(108, 76, 241, 0.03) 100%);
+    padding: 30px 40px;
+    background-image: radial-gradient(circle at center, #ffffff 50%, rgba(108, 76, 241, 0.02) 100%);
+    position: relative;
 }
 
 .cert-header {
     text-align: center;
-    margin-bottom: 40px;
+    margin-bottom: 25px;
 }
 
 .cert-domain {
-    font-size: 2rem;
+    font-size: 1.8rem;
     letter-spacing: 4px;
     color: #1e293b;
-    margin: 10px 0;
+    margin: 5px 0;
     font-family: 'Cinzel', serif, Arial, sans-serif;
+    font-weight: 800;
 }
 
 .cert-sub {
-    font-size: 1.5rem;
+    font-size: 1.1rem;
     color: #64748b;
     text-transform: uppercase;
     letter-spacing: 2px;
+    font-weight: 600;
 }
 
 .cert-body {
     text-align: center;
-    margin-bottom: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .cert-text-small {
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     color: #64748b;
     font-style: italic;
-    margin-bottom: 20px;
-    margin-top: 20px;
+    margin: 10px 0;
 }
 
 .cert-student-name {
-    font-size: 3.5rem;
+    font-size: 4rem;
     color: #6c4cf1;
-    font-family: 'Great Vibes', cursive, 'Times New Roman', serif;
+    font-family: 'Great Vibes', cursive, serif;
     font-style: italic;
-    border-bottom: 1px solid #cbd5e1;
-    padding-bottom: 10px;
-    margin-bottom: 20px;
-    min-width: 500px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 5px;
+    margin: 10px auto 15px;
+    display: inline-block;
+    min-width: 60%;
 }
 
 .cert-course-name {
-    font-size: 2.2rem;
+    font-size: 2.4rem;
     color: #1e293b;
-    font-weight: bold;
-    margin-bottom: 30px;
+    font-weight: 800;
+    margin: 10px 0 15px;
+    line-height: 1.2;
 }
 
+.cert-transcript-container {
+    position: absolute;
+    top: 25px;
+    right: 15px;
+    z-index: 20;
+    width: 200px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border: 1.5px solid rgba(108, 76, 241, 0.2);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 10px 30px rgba(108, 76, 241, 0.08);
+}
+
+.cert-transcript-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.7rem;
+    color: #1e293b;
+}
+
+.cert-transcript-table th {
+    background: linear-gradient(135deg, #6C4CF1 0%, #8B5CF6 100%);
+    color: white;
+    text-align: left;
+    padding: 10px 15px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    font-size: 0.6rem;
+}
+
+.cert-transcript-table td {
+    padding: 8px 15px;
+    border-bottom: 1px solid rgba(108, 76, 241, 0.05);
+}
+
+.cert-transcript-table tr:last-child td {
+    border-bottom: none;
+}
+
+.cert-transcript-table tr:nth-child(even) {
+    background: rgba(108, 76, 241, 0.02);
+}
+
+.total-row {
+    background: rgba(108, 76, 241, 0.08) !important;
+    font-weight: 900;
+    color: #6c4cf1;
+}
+
+.total-row td {
+    border-top: 1.5px solid rgba(108, 76, 241, 0.3) !important;
+    font-size: 0.75rem;
+}
+
+
 .cert-date {
-    font-size: 1.1rem;
-    font-weight: 500;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #64748b;
+    margin-top: 10px;
 }
 
 .cert-footer {
@@ -111,28 +178,34 @@
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
-    padding: 0 40px;
+    padding: 20px 40px 10px;
+    margin-top: 20px;
 }
 
 .cert-signature {
     text-align: center;
+    min-width: 220px;
 }
 
 .signature-line {
-    border-top: 1px solid #1e293b;
-    width: 200px;
-    padding-top: 10px;
-    font-size: 1.5rem;
+    border-top: 1.5px solid #1e293b;
+    padding-top: 8px;
+    font-size: 1.4rem;
+    font-family: 'Great Vibes', cursive;
+    color: #1e293b;
 }
 
 .cert-text-tiny {
-    font-size: 0.85rem;
-    color: #64748b;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
 }
 
 .cert-seal {
-    width: 120px;
-    height: 120px;
+    width: 110px;
+    height: 110px;
     border-radius: 50%;
     background: #6c4cf1;
     color: white;
@@ -140,24 +213,27 @@
     align-items: center;
     justify-content: center;
     position: relative;
-    box-shadow: 0 10px 20px rgba(108, 76, 241, 0.3);
+    box-shadow: 0 8px 20px rgba(108, 76, 241, 0.25);
+    margin-bottom: -15px; /* Pull it slightly lower for overlap effect */
+    z-index: 5;
 }
 
 .seal-inner {
-    width: 90px;
-    height: 90px;
+    width: 84px;
+    height: 84px;
     border-radius: 50%;
-    border: 2px dashed rgba(255,255,255,0.5);
+    border: 1px dashed rgba(255,255,255,0.4);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.8rem;
-    font-weight: bold;
+    font-size: 0.75rem;
+    font-weight: 800;
     letter-spacing: 2px;
 }
 
 .cert-meta {
     text-align: right;
+    min-width: 220px;
 }
 
 /* Print Specific CSS */
@@ -171,9 +247,11 @@
         margin: 0;
         padding: 0;
         background: white;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
     }
     
-    .no-print, .navbar, .sidebar {
+    .no-print, .navbar, .sidebar, .certificate-actions {
         display: none !important;
     }
     
@@ -185,9 +263,139 @@
     
     .certificate-wrapper {
         box-shadow: none;
-        width: 1122px; /* A4 Landscape roughly */
-        height: 793px;
-        transform: scale(0.95); /* Adjust to fit perfectly safely */
-        transform-origin: top left;
+        width: 1020px; 
+        height: 720px;
+        margin: 0;
+        transform: none;
+    }
+
+    /* Force visibility of transcript table */
+    .cert-transcript-container {
+        background: white !important;
+        border: 1px solid #6c4cf1 !important;
+        -webkit-print-color-adjust: exact !important;
+    }
+
+    .cert-transcript-table th {
+        background: #6c4cf1 !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact !important;
+    }
+
+    .total-row {
+        background: #f1f5f9 !important;
+        color: #6c4cf1 !important;
+        -webkit-print-color-adjust: exact !important;
     }
 }
+
+/* =========================================
+   TEMPLATE SPECIFIC OVERRIDES
+   ========================================= */
+
+/* 1. CLASSIC BLUE (Default) */
+.template-classic .certificate-border { border-color: #6c4cf1; }
+.template-classic .cert-student-name { color: #6c4cf1; }
+.template-classic .cert-seal { background: #6c4cf1; }
+.template-classic .cert-award-icon { color: #6c4cf1; }
+
+/* 2. MODERN MINIMAL */
+.template-modern .certificate-border { 
+    border: none;
+    border-left: 40px solid #1e293b;
+    background: #fcfcfc;
+}
+.template-modern .certificate-content {
+    border: none;
+    background: white;
+    align-items: flex-start;
+    padding: 60px 80px;
+    text-align: left;
+}
+.template-modern .cert-header, 
+.template-modern .cert-body { 
+    text-align: left; 
+    align-items: flex-start;
+}
+.template-modern .cert-domain { color: #1e293b; letter-spacing: 1px; }
+.template-modern .cert-student-name { 
+    font-family: 'Inter', sans-serif; 
+    font-style: normal;
+    font-weight: 700;
+    color: #1e293b;
+    border-bottom: 4px solid #1e293b;
+}
+.template-modern .cert-seal { background: #1e293b; border-radius: 4px; }
+.template-modern .cert-award-icon { color: #1e293b; margin-bottom: 10px; }
+
+/* 3. VIBRANT COLOR */
+.template-vibrant .certificate-border {
+    border: 20px solid transparent;
+    border-image: linear-gradient(45deg, #f43f5e, #fbbf24, #10b981, #3b82f6) 1;
+}
+.template-vibrant .cert-student-name {
+    color: #f43f5e;
+    text-shadow: 2px 2px 0px rgba(244, 63, 94, 0.1);
+}
+.template-vibrant .cert-seal {
+    background: linear-gradient(135deg, #f43f5e, #fbbf24);
+}
+.template-vibrant .cert-award-icon { color: #fbbf24; }
+.template-vibrant .cert-transcript-table th {
+    background: linear-gradient(135deg, #f43f5e, #fbbf24);
+}
+
+/* 4. ELEGANT SCRIPT */
+.template-elegant .certificate-wrapper {
+    background: #fdfaf3; /* Parchment like */
+}
+.template-elegant .certificate-border {
+    border: 15px double #c5a059;
+    padding: 15px;
+}
+.template-elegant .certificate-content {
+    background: transparent;
+    border: 1px solid rgba(197, 160, 89, 0.3);
+}
+.template-elegant .cert-domain {
+    font-family: 'Playfair Display', serif;
+    color: #8a6d3b;
+}
+.template-elegant .cert-student-name {
+    color: #8a6d3b;
+}
+.template-elegant .cert-seal {
+    background: #c5a059;
+    box-shadow: 0 0 0 5px rgba(197, 160, 89, 0.2);
+}
+.template-elegant .cert-award-icon { color: #c5a059; }
+
+/* 5. PREMIUM GOLD */
+.template-premium .certificate-wrapper {
+    background: #0f172a; /* Navy/Black */
+}
+.template-premium .certificate-content {
+    background-image: radial-gradient(circle at center, #1e293b 50%, #0f172a 100%);
+    color: #e2e8f0;
+}
+.template-premium .certificate-border {
+    border: 12px solid #fbbf24;
+}
+.template-premium .cert-domain { color: #fbbf24; }
+.template-premium .cert-sub { color: #94a3b8; }
+.template-premium .cert-student-name {
+    color: #fbbf24;
+    border-bottom-color: rgba(251, 191, 36, 0.3);
+}
+.template-premium .cert-course-name { color: white; }
+.template-premium .cert-text-small, 
+.template-premium .cert-date { color: #94a3b8; }
+.template-premium .cert-seal { background: #fbbf24; color: #0f172a; }
+.template-premium .cert-award-icon { color: #fbbf24; }
+.template-premium .signature-line { color: #fbbf24; border-top-color: #fbbf24; }
+.template-premium .cert-transcript-container {
+    background: rgba(30, 41, 59, 0.8);
+    border-color: #fbbf24;
+}
+.template-premium .cert-transcript-table { color: #e2e8f0; }
+.template-premium .cert-transcript-table th { background: #fbbf24; color: #0f172a; }

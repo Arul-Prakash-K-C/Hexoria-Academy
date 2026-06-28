@@ -44,7 +44,7 @@ export default function CertificateView() {
     // Let's just use a generic name or we fetch /auth/me
 
     return (
-        <div className="certificate-page-container">
+        <div className={`certificate-page-container ${certData.certificate_template || 'classic'}`}>
             <div className="certificate-actions no-print">
                 <button onClick={() => navigate(-1)} className="btn btn-secondary mr-2">Go Back</button>
                 <button onClick={handlePrint} className="btn btn-primary animate-pop">
@@ -52,11 +52,43 @@ export default function CertificateView() {
                 </button>
             </div>
 
-            <div className="certificate-wrapper" id="printable-certificate">
+            <div className={`certificate-wrapper template-${certData.certificate_template || 'classic'}`} id="printable-certificate">
                 <div className="certificate-border">
                     <div className="certificate-content">
+                        {/* Transcript Table: Individual Quiz Scores + Aggregated Total */}
+                        <div className="cert-transcript-container">
+                            <table className="cert-transcript-table">
+                                <thead>
+                                    <tr>
+                                        <th>Assessment</th>
+                                        <th>Score</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {certData.individual_scores?.map((s, idx) => (
+                                        <tr key={idx}>
+                                            <td>{s.title}</td>
+                                            <td>{s.quiz_score}/{s.quiz_total}</td>
+                                        </tr>
+                                    ))}
+                                    <tr className="total-row">
+                                        <td>Aggregated Percentage</td>
+                                        <td>
+                                            {(() => {
+                                                if (certData.individual_scores && certData.individual_scores.length > 0) {
+                                                    const qScore = certData.individual_scores.reduce((acc, s) => acc + (s.quiz_score || 0), 0);
+                                                    const qTotal = certData.individual_scores.reduce((acc, s) => acc + (s.quiz_total || 0), 0);
+                                                    return qTotal > 0 ? ((qScore / qTotal) * 100).toFixed(1) : "0.0";
+                                                }
+                                                return certData.quiz_total > 0 ? ((certData.quiz_score / certData.quiz_total) * 100).toFixed(1) : "0.0";
+                                            })()}%
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
                         <div className="cert-header">
-                            <Award size={64} className="cert-award-icon" color="#6C4CF1" />
+                            <Award size={64} className="cert-award-icon" color="currentColor" />
                             <h1 className="cert-domain">HEXORIA ACADEMY</h1>
                             <div className="cert-sub">CERTIFICATE OF COMPLETION</div>
                         </div>

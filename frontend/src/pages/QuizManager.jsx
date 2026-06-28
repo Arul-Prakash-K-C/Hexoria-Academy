@@ -3,7 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import api from '../api';
 import { AuthContext } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import { FileText, Save, Plus, Trash2 } from 'lucide-react';
+import { FileText, Save, Plus, Trash2, Zap } from 'lucide-react';
+import QuizParser from '../components/QuizParser';
 import './Dashboard.css';
 
 export default function QuizManager() {
@@ -17,6 +18,7 @@ export default function QuizManager() {
     
     const [selectedQuiz, setSelectedQuiz] = useState(null);
     const [questions, setQuestions] = useState([]);
+    const [showParser, setShowParser] = useState(false);
 
     useEffect(() => {
         const fetchCurriculum = async () => {
@@ -127,8 +129,17 @@ export default function QuizManager() {
                 <div className="card">
                     {selectedQuiz ? (
                         <>
-                            <div className="flex justify-between items-center mb-6 border-b pb-4">
-                                <h3 className="section-title text-xl text-dark m-0">{selectedQuiz.title} Questions</h3>
+                             <div className="flex justify-between items-center mb-6 border-b pb-4">
+                                <div className="flex items-center gap-3">
+                                    <h3 className="section-title text-xl text-dark m-0">{selectedQuiz.title} Questions</h3>
+                                    <button 
+                                        className="btn btn-secondary btn-sm flex items-center gap-2" 
+                                        onClick={() => setShowParser(true)}
+                                        style={{ background: '#EEF2FF', color: '#4361EE', borderColor: '#E0E7FF' }}
+                                    >
+                                        <Zap size={14} /> Bulk Import
+                                    </button>
+                                </div>
                                 <button className="btn btn-primary btn-sm flex items-center gap-2" onClick={handleSaveQuiz}>
                                     <Save size={16} /> Save Changes
                                 </button>
@@ -193,10 +204,39 @@ export default function QuizManager() {
                                         </div>
                                     ))}
 
-                                    <button className="btn btn-secondary w-full border-dashed" onClick={handleAddQuestion}>
-                                        <Plus size={16} className="inline mr-2" /> Add Another Question
-                                    </button>
+                                    <div className="flex gap-3">
+                                        <button className="btn btn-secondary flex-1 border-dashed" onClick={handleAddQuestion}>
+                                            <Plus size={16} className="inline mr-2" /> Add Another Question
+                                        </button>
+                                        <button 
+                                            className="btn btn-secondary border-dashed" 
+                                            onClick={() => setShowParser(true)}
+                                            style={{ background: '#EEF2FF', color: '#4361EE', borderColor: '#E0E7FF' }}
+                                        >
+                                            <Zap size={16} className="inline mr-2" /> Bulk Import
+                                        </button>
+                                    </div>
                                 </div>
+                            )}
+
+                            {showParser && (
+                                <QuizParser 
+                                    onClose={() => setShowParser(false)}
+                                    onQuestionsParsed={(parsed) => {
+                                        const newQuestions = parsed.map(q => {
+                                            const opts = Array.isArray(q.options) && q.options.length > 0 ? q.options : ['', '', '', ''];
+                                            return {
+                                                id: Date.now() + Math.random(),
+                                                question_text: q.question_text || "Untitled Question",
+                                                options: opts,
+                                                correct_answer: q.correct_answer || opts[0]
+                                            };
+                                        });
+                                        setQuestions([...(questions || []), ...newQuestions]);
+                                        setShowParser(false);
+                                        toast.success(`Imported ${newQuestions.length} questions successfully!`);
+                                    }}
+                                />
                             )}
                         </>
                     ) : (
